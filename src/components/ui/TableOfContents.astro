@@ -1,0 +1,78 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+<nav class="toc-container sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-4 custom-scrollbar">
+  <h2 class="text-base font-bold mb-6 text-[var(--text-primary)] uppercase tracking-wide">目录</h2>
+  <ul class="space-y-1 text-sm">
+    {headings.map((heading) => (
+      <li style={`padding-left: ${(heading.depth - 2) * 1}rem`}>
+        <a 
+          href={`#${heading.slug}`}
+          class="toc-link block py-2 px-3 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent)]/5 rounded-md transition-all duration-200 border-l-2 border-transparent"
+          data-slug={heading.slug}
+        >
+          {heading.text}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  const observerOptions = {
+    root: null,
+    rootMargin: '-100px 0px -66%',
+    threshold: 1.0
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const id = entry.target.getAttribute('id');
+      const tocLink = document.querySelector(`.toc-link[data-slug="${id}"]`);
+      
+      if (entry.isIntersecting) {
+        document.querySelectorAll('.toc-link').forEach((link) => {
+          link.classList.remove('active', 'text-[var(--accent)]', 'bg-[var(--accent)]/5', 'border-[var(--accent)]');
+          link.classList.add('border-transparent');
+        });
+        
+        if (tocLink) {
+          tocLink.classList.add('active', 'text-[var(--accent)]', 'bg-[var(--accent)]/5', 'border-[var(--accent)]');
+          tocLink.classList.remove('border-transparent');
+        }
+      }
+    });
+  }, observerOptions);
+
+  // Track all headings
+  document.querySelectorAll('article h2, article h3, article h4').forEach((heading) => {
+    observer.observe(heading);
+  });
+
+  // Smooth scroll
+  document.querySelectorAll('.toc-link').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const slug = link.getAttribute('data-slug');
+      const target = document.getElementById(slug!);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Update URL without jump
+        history.pushState(null, '', `#${slug}`);
+      }
+    });
+  });
+</script>
+
+<style>
+  .toc-link.active {
+    font-weight: 500;
+  }
+</style>

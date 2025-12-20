@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: any;
+  alt?: string;
+  width?: number;
+  height?: number;
+  class?: string;
+}
+
+const { src, alt, class: className, ...props } = Astro.props;
+---
+
+<figure class="my-8">
+  <div class="rounded-xl overflow-hidden shadow-sm bg-[var(--surface)]">
+    <Image 
+      src={src} 
+      alt={alt || ""} 
+      class:list={["w-full h-auto object-cover", className]}
+      {...props}
+    />
+  </div>
+  {alt && (
+    <figcaption class="text-center text-sm text-[var(--text-secondary)] mt-3 italic font-serif">
+      {alt}
+    </figcaption>
+  )}
+</figure>

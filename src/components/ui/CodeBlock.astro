@@ -1,0 +1,247 @@
+---
+/**
+ * 代码块增强组件
+ * @module CodeBlock
+ * 
+ * 功能：
+ * 1. 自动为所有代码块添加复制按钮
+ * 2. 解析并显示文件名（支持 title/file/filename 语法）
+ * 
+ * 设计原则：
+ * - 模块化：功能拆分为独立函数
+ * - DRY：消除重复代码
+ * - 单一职责：每个函数只做一件事
+ */
+---
+
+<script>
+  // ============================================
+  // 常量定义
+  // ============================================
+  
+  const CONFIG = {
+    SELECTOR: '.astro-code',
+    ATTR_ENHANCED: 'data-enhanced',
+    ATTR_TITLE: 'data-code-title',
+    ATTR_LANGUAGE: 'data-code-language',
+    COPY_RESET_DELAY: 2000,
+    DEFAULT_LANGUAGE: 'code',
+  };
+
+  const CLASS = {
+    WRAPPER: 'code-block-wrapper',
+    HEADER: 'code-block-header',
+    FILENAME: 'code-filename',
+    COPY_BUTTON: 'copy-button',
+    COPIED: 'copied',
+  };
+
+  // SVG 图标（只定义一次）
+  const ICONS = {
+    COPY: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+    </svg>`,
+    CHECK: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>`,
+  };
+
+  // ============================================
+  // 工具函数
+  // ============================================
+
+  /**
+   * 从元素获取文件名
+   */
+  function getFilename(block: Element): string | null {
+    const pre = block.closest('pre');
+    
+    // 优先从标准属性获取
+    return block.getAttribute(CONFIG.ATTR_TITLE) ||
+           pre?.getAttribute(CONFIG.ATTR_TITLE) ||
+           block.getAttribute('data-title') ||
+           pre?.getAttribute('data-title') ||
+           null;
+  }
+
+  /**
+   * 从元素获取语言
+   */
+  function getLanguage(block: Element): string {
+    const pre = block.closest('pre');
+    
+    // 优先从属性获取
+    const fromAttr = block.getAttribute(CONFIG.ATTR_LANGUAGE) ||
+                     pre?.getAttribute(CONFIG.ATTR_LANGUAGE);
+    if (fromAttr) return fromAttr;
+
+    // 从类名解析
+    const match = block.className.match(/language-(\w+)/);
+    return match?.[1] || CONFIG.DEFAULT_LANGUAGE;
+  }
+
+  /**
+   * 提取代码文本（去除行号）
+   */
+  function extractCodeText(block: Element): string {
+    const code = block.querySelector('code');
+    if (!code) return '';
+
+    const lines = Array.from(code.querySelectorAll('.line'));
+    if (lines.length === 0) {
+      return code.textContent || '';
+    }
+
+    return lines.map(line => line.textContent || '').join('\n');
+  }
+
+  // ============================================
+  // DOM 操作函数
+  // ============================================
+
+  /**
+   * 创建文件名头部
+   */
+  function createHeader(filename: string): HTMLElement {
+    const header = document.createElement('div');
+    header.className = CLASS.HEADER;
+
+    const filenameSpan = document.createElement('span');
+    filenameSpan.className = CLASS.FILENAME;
+    filenameSpan.textContent = filename;
+
+    header.appendChild(filenameSpan);
+    return header;
+  }
+
+  /**
+   * 用 wrapper 包裹代码块
+   */
+  function wrapCodeBlock(block: Element, filename: string): void {
+    const wrapper = document.createElement('div');
+    wrapper.className = CLASS.WRAPPER;
+
+    const header = createHeader(filename);
+    const parent = block.parentNode;
+
+    if (parent) {
+      parent.insertBefore(wrapper, block);
+      wrapper.appendChild(header);
+      wrapper.appendChild(block);
+    }
+  }
+
+  /**
+   * 创建复制按钮
+   */
+  function createCopyButton(): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.className = CLASS.COPY_BUTTON;
+    button.setAttribute('aria-label', '复制代码');
+    button.innerHTML = `${ICONS.COPY}<span>复制</span>`;
+    return button;
+  }
+
+  /**
+   * 更新按钮状态
+   */
+  function updateButtonState(button: HTMLButtonElement, success: boolean): void {
+    if (success) {
+      button.classList.add(CLASS.COPIED);
+      button.innerHTML = `${ICONS.CHECK}<span>已复制</span>`;
+    } else {
+      button.innerHTML = `${ICONS.COPY}<span>复制失败</span>`;
+    }
+
+    setTimeout(() => {
+      button.classList.remove(CLASS.COPIED);
+      button.innerHTML = `${ICONS.COPY}<span>复制</span>`;
+    }, CONFIG.COPY_RESET_DELAY);
+  }
+
+  /**
+   * 添加按钮到正确位置
+   */
+  function attachButton(block: Element, button: HTMLButtonElement): void {
+    (block as HTMLElement).style.position = 'relative';
+
+    const wrapper = block.closest(`.${CLASS.WRAPPER}`);
+    if (wrapper) {
+      const header = wrapper.querySelector(`.${CLASS.HEADER}`);
+      header?.appendChild(button);
+    } else {
+      block.appendChild(button);
+    }
+  }
+
+  // ============================================
+  // 事件处理
+  // ============================================
+
+  /**
+   * 处理复制点击
+   */
+  async function handleCopyClick(block: Element, button: HTMLButtonElement): Promise<void> {
+    const text = extractCodeText(block);
+    
+    try {
+      await navigator.clipboard.writeText(text);
+      updateButtonState(button, true);
+    } catch (err) {
+      console.error('[CodeBlock] 复制失败:', err);
+      updateButtonState(button, false);
+    }
+  }
+
+  // ============================================
+  // 主函数
+  // ============================================
+
+  /**
+   * 增强单个代码块
+   */
+  function enhanceBlock(block: Element): void {
+    // 防止重复处理
+    if (block.hasAttribute(CONFIG.ATTR_ENHANCED)) return;
+    block.setAttribute(CONFIG.ATTR_ENHANCED, 'true');
+
+    // 获取元数据
+    const filename = getFilename(block);
+
+    // 如果有文件名，创建 wrapper
+    if (filename) {
+      wrapCodeBlock(block, filename);
+    }
+
+    // 创建复制按钮
+    const button = createCopyButton();
+    button.addEventListener('click', () => handleCopyClick(block, button));
+
+    // 添加按钮
+    attachButton(block, button);
+  }
+
+  /**
+   * 增强所有代码块
+   */
+  function enhanceAllCodeBlocks(): void {
+    const blocks = document.querySelectorAll(CONFIG.SELECTOR);
+    blocks.forEach(enhanceBlock);
+  }
+
+  // ============================================
+  // 初始化
+  // ============================================
+
+  // 页面加载后执行
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', enhanceAllCodeBlocks);
+  } else {
+    enhanceAllCodeBlocks();
+  }
+
+  // 支持 Astro 视图转换
+  document.addEventListener('astro:page-load', enhanceAllCodeBlocks);
+  document.addEventListener('astro:after-swap', enhanceAllCodeBlocks);
+</script>

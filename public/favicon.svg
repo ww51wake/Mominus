@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Favicon V4: Simplified Abstract Minimalist -->
+  <!-- Thicker strokes for visibility at small sizes -->
+  
+  <!-- Left Arc -->
+  <path d="M20 80C20 50 20 20 20 20" stroke="#171717" stroke-width="12" stroke-linecap="round"/>
+  <!-- Right Arc -->
+  <path d="M80 80C80 50 80 20 80 20" stroke="#171717" stroke-width="12" stroke-linecap="round"/>
+  
+  <!-- The Spark/Moment -->
+  <circle cx="50" cy="50" r="12" fill="#EA580C"/>
+  
+  <!-- Dark Mode Support -->
+  <style>
+    @media (prefers-color-scheme: dark) {
+      path { stroke: #E5E5E5; }
+    }
+  </style>
+</svg>

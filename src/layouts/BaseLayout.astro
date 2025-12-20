@@ -1,0 +1,79 @@
+---
+import Head from '../components/common/Head.astro';
+import Header from '../components/common/Header.astro';
+import Footer from '../components/common/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  article?: {
+    publishedTime: Date;
+    modifiedTime?: Date;
+    author?: string;
+    tags?: string[];
+  };
+  noindex?: boolean;
+}
+
+const { title, description = 'Mominus - 捕捉灵感的瞬间', image, article, noindex } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <Head 
+    title={title} 
+    description={description} 
+    image={image}
+    article={article}
+    noindex={noindex}
+  />
+  <body>
+    <div id="progress-bar" class="fixed top-0 left-0 h-0.5 bg-[var(--accent)] z-50 transition-all duration-150"></div>
+    
+    <Header />
+    
+    <slot />
+
+    <Footer />
+
+    <!-- Reading Progress Bar Script -->
+    <script>
+      const progressBar = document.getElementById('progress-bar');
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const scrollPercent = (scrollTop / docHeight) * 100;
+        if (progressBar) {
+          progressBar.style.width = scrollPercent + '%';
+        }
+      });
+    </script>
+
+    <!-- Scroll to Top Button -->
+    <button 
+      id="scroll-to-top"
+      class="group fixed bottom-8 right-8 w-12 h-12 bg-[var(--surface)] text-[var(--accent)] border border-[var(--text-secondary)]/10 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 hover:shadow-xl hover:-translate-y-1 z-40 flex items-center justify-center"
+      aria-label="回到顶部"
+    >
+      <svg class="w-6 h-6 transform group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+      </svg>
+    </button>
+
+    <script>
+      const scrollBtn = document.getElementById('scroll-to-top');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > window.innerHeight) {
+          scrollBtn?.classList.remove('opacity-0', 'pointer-events-none');
+        } else {
+          scrollBtn?.classList.add('opacity-0', 'pointer-events-none');
+        }
+      });
+
+      scrollBtn?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    </script>
+  </body>
+</html>

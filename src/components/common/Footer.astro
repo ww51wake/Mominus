@@ -1,0 +1,50 @@
+---
+import { siteConfig } from '../../config';
+import { getSiteStats } from '../../utils/stats';
+
+const currentYear = new Date().getFullYear();
+const stats = await getSiteStats();
+---
+
+<footer class="mt-20 border-t border-[var(--text-secondary)]/20 py-12 bg-[var(--surface)]/50">
+  <div class="container-custom">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+      
+      <!-- Brand & Copyright -->
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 font-serif font-bold text-lg">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse"></span>
+          {siteConfig.title}
+        </div>
+        <p class="text-sm text-[var(--text-secondary)]">
+          &copy; {currentYear} {siteConfig.author}. 
+          <span class="hidden md:inline">All rights reserved.</span>
+        </p>
+      </div>
+
+      <!-- Generative Stats (Data Dashboard) -->
+      <div class="grid grid-cols-2 md:flex gap-x-8 gap-y-4 text-xs font-mono text-[var(--text-secondary)]">
+        <div class="flex flex-col">
+          <span class="uppercase tracking-wider opacity-50 mb-1">Articles</span>
+          <span class="font-bold text-[var(--text-primary)]">{stats.postCount}</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="uppercase tracking-wider opacity-50 mb-1">Notes</span>
+          <span class="font-bold text-[var(--text-primary)]">{stats.noteCount}</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="uppercase tracking-wider opacity-50 mb-1">Words</span>
+          <span class="font-bold text-[var(--text-primary)]">{(stats.wordCount / 1000).toFixed(1)}k</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="uppercase tracking-wider opacity-50 mb-1">Status</span>
+          <span class="font-bold text-[var(--text-primary)] flex items-center gap-2">
+            <span class="text-base">{siteConfig.status.emoji}</span>
+            <span>{siteConfig.status.message}</span>
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</footer>

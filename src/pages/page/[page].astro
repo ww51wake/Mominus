@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/ui/PostCard.astro';
+import NoteCard from '../../components/ui/NoteCard.astro';
+import { getCollection } from 'astro:content';
+import { getSortedPosts } from '../../utils/post';
+import { siteConfig } from '../../config';
+
+export async function getStaticPaths({ paginate }) {
+  const allPosts = await getCollection('blog');
+  const sortedPosts = getSortedPosts(allPosts);
+  return paginate(sortedPosts, { pageSize: siteConfig.postsPerPage });
+}
+
+const { page } = Astro.props;
+---
+
+<BaseLayout title={`${siteConfig.title} - 第 ${page.currentPage} 页`}>
+  <main class="container-custom py-0">
+    <!-- 添加顶部 Padding 模拟 Hero 下方的空间，保持垂直节奏一致 -->
+    <div class="grid lg:grid-cols-[1fr_340px] gap-24 items-start justify-center pt-32 pb-24">
+      <!-- Left Column: Articles -->
+      <!-- 保持与首页一致的布局策略：强制左侧缩进 lg:ml-24 -->
+      <div class="w-full max-w-2xl lg:ml-24 space-y-12">
+        <div class="space-y-10">
+          {page.data.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+
+        <!-- Pagination -->
+        <div class="pt-10 border-t border-[var(--text-secondary)]/20 flex justify-between items-center">
+            <span class="text-sm text-[var(--text-secondary)]">
+                显示第 {page.currentPage} 页，共 {page.lastPage} 页
+            </span>
+            <div class="flex gap-2">
+                {page.url.prev ? (
+                    <a 
+                        href={page.url.prev} 
+                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--surface)] border border-[var(--text-secondary)]/20 rounded-lg text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all group"
+                    >
+                        <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        <span>上一页</span>
+                    </a>
+                ) : (
+                    // 如果是第一页，上一页按钮应该回到首页（如果当前是第2页）或者禁用
+                    // 简单起见，这里使用 Astro 提供的 prev URL，通常是 /page/1
+                     page.currentPage === 2 ? (
+                         <a 
+                            href="/" 
+                            class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--surface)] border border-[var(--text-secondary)]/20 rounded-lg text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all group"
+                        >
+                            <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            <span>首页</span>
+                        </a>
+                     ) : (
+                        <span class="inline-flex items-center gap-2 px-5 py-2.5 border border-transparent text-sm font-medium text-[var(--text-secondary)]/50 cursor-not-allowed">
+                            上一页
+                        </span>
+                     )
+                )}
+
+                {page.url.next ? (
+                    <a 
+                        href={page.url.next} 
+                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--surface)] border border-[var(--text-secondary)]/20 rounded-lg text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all group"
+                    >
+                        <span>下一页</span>
+                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </a>
+                ) : (
+                    <span class="inline-flex items-center gap-2 px-5 py-2.5 border border-transparent text-sm font-medium text-[var(--text-secondary)]/50 cursor-not-allowed">
+                        下一页
+                    </span>
+                )}
+            </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Notes & Sidebar (完全同步首页结构) -->
+      <aside class="hidden lg:block space-y-12 sticky top-24 w-full pl-4">
+        <!-- Latest Notes -->
+        <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-6 flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                Latest Notes
+            </h3>
+            <!-- 时间轴容器：由父级画线，确保连续 -->
+            <div class="relative border-l border-[var(--text-secondary)]/20 ml-2 space-y-8 pl-6">
+                {(await getCollection('notes')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3).map(note => (
+                    <NoteCard note={note} />
+                ))}
+            </div>
+            <div class="mt-6 ml-8">
+                 <a href="/notes" class="text-xs text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors dashed-underline">View all notes -></a>
+            </div>
+        </div>
+
+        <!-- Popular Tags (Optional) -->
+        <div>
+             <h3 class="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-4">
+                Topics
+            </h3>
+            <div class="flex flex-wrap gap-2">
+                {['Design', 'Code', 'Life', 'Astro'].map(tag => (
+                    <a href={`/tags/${tag.toLowerCase()}`} class="text-xs px-2 py-1 text-[var(--text-primary)] bg-[var(--surface)] border border-[var(--text-secondary)]/20 rounded hover:border-[var(--accent)] hover:text-[var(--accent)]">
+                        #{tag}
+                    </a>
+                ))}
+            </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</BaseLayout>

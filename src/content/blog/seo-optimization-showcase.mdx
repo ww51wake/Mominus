@@ -1,0 +1,292 @@
+---
+title: 'Mominus 主题 SEO 优化全解析'
+description: '深入了解 Mominus 主题如何通过内置的 SEO 最佳实践，帮助你的博客在搜索引擎和社交媒体中脱颖而出。'
+date: 2025-11-22
+tags: ['SEO', 'Astro', '教程', '优化']
+cover: '../../assets/images/design-minimalism.png'
+draft: false
+---
+
+在构建 Mominus 主题时，我们不仅关注视觉美感，更将 SEO (搜索引擎优化) 作为核心特性之一。本文将为你展示 Mominus 是如何通过一系列内置功能，让你的内容更容易被发现和分享的。
+
+## 1. 自动生成 Sitemap
+
+Mominus 集成了 `@astrojs/sitemap`，在构建时会自动生成标准的 `sitemap-index.xml` 和 `sitemap-0.xml`。这就像是给搜索引擎（如 Google, Bing）提供了一张站点地图，告诉它们你的网站有哪些页面需要索引。
+
+你可以在 `astro.config.mjs` 中看到相关配置：
+
+```javascript
+import sitemap from '@astrojs/sitemap';
+
+export default defineConfig({
+  site: 'https://your-domain.com', // 记得替换为你自己的域名
+  integrations: [
+    // ...
+    sitemap()
+  ],
+  // ...
+});
+```
+
+## 2. 强大的 SEO 组件系统
+
+Mominus 内置了强大的 SEO 组件（`src/components/common/SEO.astro`），它会为每个页面自动注入全面的元数据标签：
+
+### 包含的 SEO 标签
+
+#### 基础 Meta 标签
+- `<title>` - 页面标题
+- `<meta name="description">` - 页面描述
+- `<link rel="canonical">` - 规范化 URL，避免重复内容问题
+
+#### Open Graph（Facebook / 微信 / LinkedIn）
+- `og:type` - 内容类型（website / article）
+- `og:title` / `og:description` - 标题和描述
+- `og:image` - **自动链接到动态生成的 OG 图片**
+- `og:locale` - 语言区域（zh_CN）
+- `article:published_time` - 发布时间（仅文章）
+- `article:author` / `article:tag` - 作者和标签
+
+#### Twitter Cards
+- `twitter:card` - 卡片类型（summary_large_image）
+- `twitter:title` / `twitter:description` - 标题和描述
+- `twitter:image` - 社交分享图片
+
+#### Schema.org 结构化数据（JSON-LD）
+Mominus 自动为每篇文章生成 Schema.org `BlogPosting` 结构化数据，帮助 Google 更好地理解你的内容，提升在搜索结果中显示"富文本片段"（Rich Snippets）的概率。
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "文章标题",
+  "datePublished": "2025-11-22",
+  "author": { "@type": "Person", "name": "作者名" },
+  "keywords": "SEO, Astro, 教程"
+}
+```
+
+### 零配置，开箱即用
+
+你无需手动配置这些标签！只要在文章的 Frontmatter 中填写基本信息：
+
+```yaml
+---
+title: "我的文章标题"
+description: "文章简介，建议 120-160 字符"
+date: 2025-11-22
+tags: ["SEO", "教程"]
+---
+```
+
+SEO 组件会自动处理剩下的一切。
+
+## 3. 动态 OG 图片生成 🎨
+
+这是 Mominus 最令人兴奋的功能之一！每篇文章都会自动生成一张 **1200 x 630** 像素的专属社交分享图。
+
+### 为什么需要 OG 图片？
+
+当你在社交媒体上分享链接时，平台会提取 Open Graph 图片作为预览。有了精美的 OG 图片：
+- **点击率提升 30-50%**（行业平均数据）
+- **品牌识别度增强** - 统一的视觉风格
+- **专业形象提升** - 告别丑陋的默认预览
+
+### 自动生成的 OG 图片包含
+
+- 📌 **品牌标识** - 左上角的站点名称和品牌色块
+- 📰 **文章标题** - 大字号、粗体显示
+- 📝 **文章描述** - 副标题形式
+- 🏷️ **文章标签** - 品牌色胶囊样式（最多显示 4 个）
+- 📅 **发布日期** - 底部左侧
+- ✍️ **作者署名** - 底部右侧，品牌色高亮
+
+### 技术实现
+
+Mominus 使用 **Satori + Sharp** 技术栈：
+- **Satori** - 将 HTML/CSS 转换为 SVG
+- **Sharp** - 将 SVG 转换为优化的 PNG
+- **Noto Sans SC** - 完美支持中文字体
+
+生成的图片会自动缓存，构建一次后永久有效，零运行时开销。
+
+### 查看你的 OG 图片
+
+每篇文章的 OG 图片 URL 为：`/og/文章slug.png`
+
+例如，本文的 OG 图片地址是：
+```
+https://your-domain.com/og/seo-optimization-showcase.png
+```
+
+你可以直接在浏览器中访问查看效果！
+
+### 自定义 OG 图片（可选）
+
+如果你想为某篇文章使用自定义图片而非自动生成，只需在 Frontmatter 中指定 `cover`：
+
+```yaml
+---
+title: "我的文章"
+cover: ./images/my-custom-og.jpg  # 使用自定义图片
+---
+```
+
+### 验证效果
+
+使用这些工具验证你的 OG 图片：
+- **Facebook**: [分享调试工具](https://developers.facebook.com/tools/debug/)
+- **Twitter**: [卡片验证器](https://cards-dev.twitter.com/validator)
+- **LinkedIn**: [检查器](https://www.linkedin.com/post-inspector/)
+
+
+
+## 4. RSS 订阅支持
+
+在这个算法推荐的时代，RSS 依然是获取高质量信息的最佳方式。Mominus 内置了 RSS 2.0 订阅源生成功能。
+
+访问 `/rss.xml`，你就能看到自动生成的订阅源，它包含了你所有发布的文章。这让你的读者可以使用 Feedly、Reeder 等工具订阅你的博客，不错过任何更新。
+
+## 5. 语义化 HTML 结构
+
+Mominus 严格遵循语义化 HTML 标准：
+
+- 使用 `<header>`, `<main>`, `<footer>`, `<article>` 等标签构建页面结构。
+- 标题层级 (`h1` - `h6`) 清晰合理，每页只有一个 `h1`。
+- 图片自动添加 `alt` 属性（如果提供了描述）。
+
+这不仅有助于 SEO，也极大地提升了网站的可访问性 (Accessibility)。
+
+## 6. 极致的加载性能
+
+SEO 的另一个重要因素是页面加载速度。得益于 Astro 的 **Islands Architecture** (岛屿架构)，Mominus 默认输出 0 JavaScript 的静态 HTML，只有在需要交互的组件（如暗黑模式切换）时才加载极少量的 JS。
+
+配合 `sharp` 图片优化服务，你的博客将在 Lighthouse 评分中轻松获得 100 分的满分成绩，这对 SEO 排名大有裨益。
+
+---
+
+## 🛠️ 快速配置指南
+
+### 步骤 1：配置站点 URL（重要！）
+
+SEO 功能需要知道你的真实域名才能生成正确的 URL。你需要在 **两个地方** 配置站点地址：
+
+#### 1.1 配置 Astro 框架级别的 site
+
+打开 `astro.config.mjs`，修改 `site` 字段：
+
+```javascript
+export default defineConfig({
+  site: 'https://your-domain.com', // ⚠️ 替换为你的真实域名
+  integrations: [
+    // ...
+    sitemap()  // sitemap 会使用这个 URL
+  ],
+});
+```
+
+**这个配置的作用**：
+- `Astro.site` 全局变量会读取这个值
+- Sitemap 生成会使用这个域名
+- SEO 组件中的 `Astro.site?.origin` 会获取这个值
+
+#### 1.2 配置应用级别的 site
+
+打开 `src/config.ts`，确保与 `astro.config.mjs` 中的域名**保持一致**：
+
+```typescript
+export const siteConfig = {
+  title: 'Mominus',
+  description: '捕捉灵感的瞬间，照亮思想的深度。',
+  author: 'Mominus',
+  site: 'https://your-domain.com', // ⚠️ 与 astro.config.mjs 保持一致
+  twitter: '@your_twitter',  // 可选：你的 Twitter 账号
+  email: 'your@email.com',   // 可选：联系邮箱
+  // ...
+};
+```
+
+**这个配置的作用**：
+- RSS Feed 生成
+- 页面 Footer 等 UI 组件显示
+
+#### ⚠️ 关于本地开发
+
+你可能注意到 `SEO.astro` 中有这样的代码：
+
+```typescript
+const siteURL = Astro.site?.origin || 'http://localhost:4321';
+```
+
+这里的 `'http://localhost:4321'` **只是一个 fallback（备用值）**。当你正确配置了 `astro.config.mjs` 后，它永远不会被使用。这个 fallback 只是为了防止配置缺失时程序崩溃。
+
+**总结**：
+- ✅ **生产环境**：修改 `astro.config.mjs` 中的 `site`
+- ✅ **保持一致**：确保 `astro.config.mjs` 和 `src/config.ts` 中的域名相同
+- ❌ **不要修改**：不需要手动修改 `SEO.astro` 中的 fallback 值
+
+### 步骤 2：验证 OG 图片生成
+
+构建并预览你的站点：
+
+```bash
+npm run build
+npm run preview
+```
+
+访问 `http://localhost:4321/og/你的文章slug.png`，查看生成的 OG 图片。
+
+### 步骤 3：使用验证工具测试
+
+部署后，使用以下工具验证：
+
+1. **Facebook 分享调试器**  
+   访问 https://developers.facebook.com/tools/debug/  
+   输入你的文章链接，点击"调试"
+
+2. **Twitter 卡片验证器**  
+   访问 https://cards-dev.twitter.com/validator  
+   输入文章链接查看预览效果
+
+3. **Google 富文本片段测试**  
+   访问 https://search.google.com/test/rich-results  
+   测试 Schema.org 结构化数据
+
+### 步骤 4：自定义 OG 图片样式（高级）
+
+如果你想修改 OG 图片的视觉设计，编辑 `src/pages/og/[...slug].png.ts`：
+
+```typescript
+// 修改颜色
+backgroundColor: '#fff',  // 背景色
+backgroundColor: '#F26B3A',  // 品牌色
+
+// 修改字体大小
+fontSize: '64px',  // 标题字号
+fontSize: '28px',  // 描述字号
+
+// 修改布局间距
+padding: '80px',
+gap: '24px',
+```
+
+修改后重新构建即可看到效果。
+
+---
+
+## 📈 预期效果
+
+使用 Mominus 的 SEO 功能，你可以期待：
+
+- ✅ **Google 搜索排名提升** - 结构化数据和语义化 HTML
+- ✅ **社交分享点击率提升 30-50%** - 精美的 OG 图片
+- ✅ **搜索引擎收录速度加快** - Sitemap 和 RSS
+- ✅ **品牌形象专业化** - 统一的视觉风格
+
+---
+
+Mominus 的设计初衷就是让博主专注于写作，而将 SEO 这种繁琐的技术细节交给主题来处理。现在，你的每一篇文章都已经为登上 Google 首页和病毒式社交传播做好了准备！🚀
+
+**延伸阅读**：
+- 📄 完整文档：`docs/SEO.md`
+- 📄 功能总结：`SEO-FEATURES-SUMMARY.md`

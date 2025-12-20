@@ -1,0 +1,37 @@
+---
+interface Props {
+  name: string;
+  count?: number;
+  href?: string | null;
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+  clickable?: boolean;
+}
+
+const { name, count, href = `/tags/${name}`, size = 'sm', className = '', clickable = true } = Astro.props;
+
+const baseStyles = "inline-flex items-center justify-center font-medium rounded-full transition-all duration-200 ease-in-out whitespace-nowrap";
+const cursorStyles = clickable ? "cursor-pointer" : "cursor-default";
+
+const sizeStyles = {
+  sm: "px-3 py-1 text-xs gap-1",
+  md: "px-4 py-1.5 text-sm gap-1.5",
+  lg: "px-5 py-2 text-base gap-2"
+};
+
+const colorStyles = clickable 
+  ? `bg-gray-100 text-gray-600 border border-transparent hover:bg-brand hover:text-white hover:border-brand hover:shadow-sm dark:bg-white/5 dark:text-gray-300 dark:hover:bg-brand dark:hover:text-white`
+  : `bg-gray-100 text-gray-600 border border-transparent dark:bg-white/5 dark:text-gray-300`;
+
+const finalClass = [baseStyles, cursorStyles, sizeStyles[size], colorStyles, className].join(' ');
+const Element = clickable ? 'a' : 'span';
+const props = clickable ? { href } : {};
+---
+
+<Element {...props} class={finalClass}>
+  <span class="opacity-70">#</span>
+  <span>{name}</span>
+  {count !== undefined && (
+    <span class="opacity-50 text-[0.9em] ml-0.5">({count})</span>
+  )}
+</Element>

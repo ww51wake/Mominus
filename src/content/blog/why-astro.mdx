@@ -1,0 +1,192 @@
+---
+title: "为什么选择 Astro 构建博客？"
+description: "对比 Next.js、Gatsby、Hugo，探讨为什么 Astro 是个人博客的最佳选择。"
+date: 2025-11-15
+tags: ["Astro", "技术选型", "静态站点"]
+---
+
+## 静态站点生成器的选择困境
+
+在 2025 年，构建一个博客有太多选择：
+
+- **传统派**: WordPress, Ghost
+- **静态派**: Jekyll, Hugo, Hexo
+- **React 派**: Next.js, Gatsby
+- **新势力**: Astro, Eleventy
+
+那么，为什么 Mominus 选择了 Astro？
+
+## Astro 的核心优势
+
+### 1. 默认零 JavaScript
+
+这是 Astro 最大的卖点。
+
+看看这个对比：
+
+| 框架 | 首次加载 JS 体积 |
+|------|-----------------|
+| Next.js | ~80-120 KB |
+| Gatsby | ~150-200 KB |
+| Astro | **0 KB** |
+
+对于博客这种内容型站点，大部分页面**根本不需要 JavaScript**。
+
+### 2. 组件岛屿 (Islands Architecture)
+
+传统 SPA 是"全页面水合 (Hydration)"：
+
+```
+整个页面 → React 渲染 → 100KB JS ❌
+```
+
+Astro 是"选择性水合"：
+
+```
+静态 HTML → 只有交互组件才加载 JS → 5KB ✅
+```
+
+例如，在 Mominus 中：
+- Header/Footer: 纯静态
+- 主题切换按钮: 需要 JS，独立水合
+- 博客内容: 纯 HTML
+
+### 3. 自带 UI 框架无关
+
+Astro 支持混用多种框架：
+
+```astro
+---
+import ReactComponent from './React.jsx';
+import VueComponent from './Vue.vue';
+import SvelteComponent from './Svelte.svelte';
+---
+
+<ReactComponent />
+<VueComponent />
+<SvelteComponent />
+```
+
+虽然 Mominus 目前只用了 React（为了 Decap CMS），但未来可以无缝集成其他框架。
+
+## 与 Next.js 的对比
+
+很多人会问：**为什么不用 Next.js？**
+
+### Next.js 的优势
+
+- ✅ 生态成熟（Vercel 亲儿子）
+- ✅ App Router + RSC（React Server Components）
+- ✅ 内置图片优化
+
+### Next.js 的劣势（对博客而言）
+
+- ❌ 默认客户端 JavaScript 较多
+- ❌ 复杂的配置（路由、中间件、边缘函数）
+- ❌ 对于纯静态站点有点"杀鸡用牛刀"
+
+### Astro 的优势
+
+- ✅ 极致的性能（默认静态 HTML）
+- ✅ 更简单的心智模型（`.astro` 文件即组件）
+- ✅ 更快的构建速度
+
+### Astro 的劣势
+
+- ❌ 生态相对较小
+- ❌ 不适合高交互性应用
+- ❌ TypeScript 支持不如 Next.js 完善
+
+## 与 Hugo 的对比
+
+Hugo 是 Go 语言编写的超快静态站点生成器。
+
+### Hugo 的优势
+
+- ✅ **极快的构建速度**（1000 篇文章 < 1s）
+- ✅ 单文件部署
+- ✅ 内置各种功能（图片处理、RSS、Sitemap）
+
+### Hugo 的劣势
+
+- ❌ 模板语法晦涩（Go Templates）
+- ❌ 难以集成现代前端生态（React/Vue）
+- ❌ 自定义组件困难
+
+### 为什么选 Astro 而非 Hugo？
+
+对于开发者友好度，Astro 完胜：
+
+```astro
+<!-- Astro: 简单直观 -->
+<article>
+  <h1>{post.title}</h1>
+  <time>{post.date}</time>
+  <Content />
+</article>
+```
+
+```go-html-template
+<!-- Hugo: 语法复杂 -->
+{{ define "main" }}
+<article>
+  <h1>{{ .Title }}</h1>
+  <time>{{ .Date.Format "2006-01-02" }}</time>
+  {{ .Content }}
+</article>
+{{ end }}
+```
+
+## 实际性能对比
+
+我做了一个简单的 Lighthouse 测试：
+
+### Mominus (Astro)
+- Performance: **100**
+- First Contentful Paint: **0.3s**
+- Total Blocking Time: **0ms**
+- Total Bundle Size: **~5KB**
+
+### 某 Next.js 博客
+- Performance: **92**
+- First Contentful Paint: **0.8s**
+- Total Blocking Time: **50ms**
+- Total Bundle Size: **~85KB**
+
+差距显而易见。
+
+## Astro 适合谁？
+
+### ✅ 适合
+
+- 内容型网站（博客、文档、营销页）
+- 追求极致性能
+- 想要简单的开发体验
+
+### ❌ 不适合
+
+- 高交互性应用（聊天、协作工具）
+- 需要实时数据的应用
+- 复杂的状态管理需求
+
+## 结论
+
+对于个人博客来说，Astro 是 **2025 年的最佳选择**：
+
+1. **性能天花板**: 默认零 JS，Lighthouse 100 分不是梦
+2. **开发体验**: 类 JSX 语法，前端开发者零门槛
+3. **灵活扩展**: 需要交互？随时加上 React/Vue 组件
+
+Mominus 之所以选择 Astro，正是看中了这三点。
+
+如果你也在考虑重构博客，不妨试试 Astro！
+
+## 扩展阅读
+
+- [Astro 官方文档](https://astro.build)
+- [Islands Architecture 详解](https://jasonformat.com/islands-architecture/)
+- [Lighthouse 性能优化指南](https://web.dev/lighthouse/)
+
+---
+
+**你的博客用的是什么技术栈？** 欢迎在评论区分享你的选择理由！

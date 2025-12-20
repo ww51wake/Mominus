@@ -1,0 +1,21 @@
+---
+interface Props {
+  date: Date;
+  class?: string;
+  formatOptions?: Intl.DateTimeFormatOptions;
+}
+
+const { 
+  date, 
+  class: className,
+  formatOptions = {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }
+} = Astro.props;
+---
+
+<time datetime={date.toISOString()} class={className}>
+  {date.toLocaleDateString('zh-CN', formatOptions)}
+</time>

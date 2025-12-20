@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/ui/PostCard.astro';
+import NoteCard from '../components/ui/NoteCard.astro';
+import { getCollection } from 'astro:content';
+import { getSortedPosts } from '../utils/post';
+import { siteConfig } from '../config';
+
+const allPosts = await getCollection('blog');
+const publishedPosts = getSortedPosts(allPosts).slice(0, siteConfig.postsPerPage);
+
+// 简单的图标映射
+const getSocialIcon = (label: string) => {
+    const l = label.toLowerCase();
+    if (l.includes('github')) return `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path></svg>`;
+    if (l.includes('twitter') || l.includes('x')) return `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path></svg>`;
+    if (l.includes('rss')) return `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>`;
+    if (l.includes('mail') || l.includes('email')) return `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>`;
+    // Default link icon
+    return `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>`;
+}
+---
+
+<BaseLayout title={`${siteConfig.title} - 首页`}>
+    <!-- Hero Section (100% 全屏沉浸式) -->
+    <section class="relative h-[92vh] flex flex-col items-center justify-center text-center animate-in fade-in slide-in-from-bottom-4 duration-1000 overflow-hidden">
+      <!-- 背景装饰 (Gradient Mesh) -->
+      <div class="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-purple-200/20 dark:bg-purple-900/10 rounded-full blur-[120px] animate-pulse"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-orange-200/20 dark:bg-orange-900/10 rounded-full blur-[120px] animate-pulse delay-1000"></div>
+        <div class="absolute top-[20%] right-[20%] w-[30%] h-[30%] bg-blue-200/20 dark:bg-blue-900/10 rounded-full blur-[100px] animate-pulse delay-2000"></div>
+      </div>
+
+      <div class="space-y-8 -mt-10"> <!-- 略微调整视觉中心 -->
+        <!-- 头像 -->
+        <div class="relative group inline-block">
+          <div class="absolute -inset-1 bg-gradient-to-br from-[var(--accent)] to-orange-400 rounded-full opacity-0 group-hover:opacity-50 blur transition duration-500"></div>
+          <img 
+            src="/avatar.png"
+            alt={siteConfig.author}
+            class="relative w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-[var(--surface)] shadow-2xl transform group-hover:scale-105 transition-transform duration-300 bg-[var(--surface)]"
+          />
+        </div>
+
+        <!-- 标题与描述 -->
+        <div class="space-y-4 max-w-3xl mx-auto px-4">
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-[var(--text-primary)] font-serif">
+                {siteConfig.title}
+            </h1>
+            <p class="text-lg md:text-xl text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed">
+                {siteConfig.description}
+            </p>
+        </div>
+
+        <!-- 社交链接 -->
+        <div class="flex items-center justify-center gap-4 pt-4">
+            {siteConfig.socialLinks.map(link => (
+            <a 
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="p-3 rounded-full bg-[var(--surface)] border border-[var(--text-secondary)]/20 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+                aria-label={link.label}
+                set:html={getSocialIcon(link.label)}
+            />
+            ))}
+        </div>
+      </div>
+
+      <!-- 滚动提示 (鼠标动画 + 箭头) -->
+      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[var(--text-secondary)] opacity-50">
+        <!-- 鼠标图标 -->
+        <div class="w-6 h-10 border-2 border-current rounded-full flex justify-center p-1">
+            <div class="w-1 h-2 bg-current rounded-full animate-scroll-down"></div>
+        </div>
+        <!-- 箭头 -->
+        <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7"></path></svg>
+      </div>
+    </section>
+
+    <main class="container-custom py-0">
+    <!-- Content Section -->
+    <div class="grid lg:grid-cols-[1fr_340px] gap-24 items-start justify-center pb-24 pt-24">
+      <!-- Left Column: Articles -->
+      <!-- 
+         布局策略修正：
+         使用 lg:ml-24 (96px) 强制左侧缩进，避开 Header Logo 区域。
+         配合 Grid 的 gap-24，确保右侧不会与 Sidebar 重叠。
+      -->
+      <div class="w-full max-w-2xl lg:ml-24 space-y-12">
+        <div class="space-y-10">
+          {publishedPosts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+
+        <!-- Pagination / Load More Style -->
+        <div class="pt-10 border-t border-[var(--text-secondary)]/20 flex justify-between items-center">
+            <span class="text-sm text-[var(--text-secondary)]">
+                显示第 1 页，共 {Math.ceil(getSortedPosts(allPosts).length / siteConfig.postsPerPage)} 页
+            </span>
+            <a 
+                href="/page/2" 
+                class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--surface)] border border-[var(--text-secondary)]/20 rounded-lg text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all group"
+            >
+                <span>下一页</span>
+                <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+            </a>
+        </div>
+      </div>
+
+      <!-- Right Column: Notes & Sidebar -->
+      <aside class="hidden lg:block space-y-12 sticky top-24 w-full pl-4">
+        <!-- Latest Notes -->
+        <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-6 flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                Latest Notes
+            </h3>
+            <!-- 时间轴容器：由父级画线，确保连续 -->
+            <div class="relative border-l border-[var(--text-secondary)]/20 ml-2 space-y-8 pl-6">
+                {(await getCollection('notes')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3).map(note => (
+                    <NoteCard note={note} />
+                ))}
+            </div>
+            <div class="mt-6 ml-8">
+                 <a href="/notes" class="text-xs text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors dashed-underline">View all notes -></a>
+            </div>
+        </div>
+
+        <!-- Popular Tags (Optional) -->
+        <div>
+             <h3 class="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-4">
+                Topics
+            </h3>
+            <div class="flex flex-wrap gap-2">
+                {['Design', 'Code', 'Life', 'Astro'].map(tag => (
+                    <a href={`/tags/${tag.toLowerCase()}`} class="text-xs px-2 py-1 text-[var(--text-primary)] bg-[var(--surface)] border border-[var(--text-secondary)]/20 rounded hover:border-[var(--accent)] hover:text-[var(--accent)]">
+                        #{tag}
+                    </a>
+                ))}
+            </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</BaseLayout>

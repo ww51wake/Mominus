@@ -1,0 +1,20 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { getEntry } from 'astro:content';
+import { siteConfig } from '../config';
+
+const aboutPage = await getEntry('pages', 'about');
+if (!aboutPage) {
+  throw new Error('Could not find about page');
+}
+
+const { Content } = await aboutPage.render();
+---
+
+<PageLayout title={`${siteConfig.ui.about} - ${siteConfig.title}`}>
+  <h1 class="text-4xl font-serif font-bold mb-8">{aboutPage.data.title}</h1>
+  
+  <div class="prose prose-lg dark:prose-invert max-w-none">
+    <Content />
+  </div>
+</PageLayout>

@@ -1,0 +1,24 @@
+backend:
+  name: git-gateway
+  branch: main # 你的 GitHub 仓库主分支名
+
+# 本地开发时使用
+local_backend: true
+
+media_folder: "public/images/uploads" # 图片上传路径
+public_folder: "/images/uploads" # 图片公开访问路径
+
+collections:
+  - name: "blog" # 用于路由，必须唯一
+    label: "博客文章" # 在 CMS 界面中显示的名称
+    folder: "src/content/blog" # 存储文章的文件夹
+    create: true # 允许创建新文章
+    slug: "{{slug}}" # 文件名格式
+    fields: # 每篇文章的字段
+      - { label: "标题", name: "title", widget: "string" }
+      - { label: "描述", name: "description", widget: "text", required: false }
+      - { label: "发布日期", name: "date", widget: "datetime" }
+      - { label: "标签", name: "tags", widget: "list", default: [] }
+      - { label: "草稿", name: "draft", widget: "boolean", default: false }
+      - { label: "封面图", name: "cover", widget: "image", required: false }
+      - { label: "正文", name: "body", widget: "markdown" }

@@ -1,0 +1,86 @@
+---
+import logoSvg from '/public/logo.svg?raw';
+import { siteConfig } from '../../config';
+import ThemeToggle from './ThemeToggle.astro';
+import Search from './Search';
+---
+
+<header class="sticky top-0 z-50 backdrop-blur-md bg-[var(--surface)]/80 border-b border-[var(--text-secondary)]/20 text-[var(--text-primary)]">
+  <nav class="container-custom py-4 flex items-center justify-between">
+    <!-- Logo -->
+    <a href="/" class="flex items-center gap-2 group">
+      <div class="w-8 h-8 text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+        <Fragment set:html={logoSvg} />
+      </div>
+      <span class="text-xl font-serif font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+        {siteConfig.title}
+      </span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <div class="hidden md:flex items-center gap-6">
+      {siteConfig.navLinks.map(link => (
+        <a href={link.href} class="text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors">
+          {link.label}
+        </a>
+      ))}
+      
+      <Search client:idle />
+      <ThemeToggle />
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div class="flex md:hidden items-center gap-2">
+      <Search client:idle />
+      <ThemeToggle />
+      
+      <!-- Mobile Menu Button -->
+      <button 
+        id="mobile-menu-btn"
+        class="p-2 rounded-lg hover:bg-[var(--text-secondary)]/10"
+        aria-label="菜单"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Panel -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-[var(--text-secondary)]/20 bg-[var(--surface)]">
+    <div class="container-custom py-4 space-y-2">
+      {siteConfig.navLinks.map(link => (
+        <a 
+          href={link.href} 
+          class="block py-3 px-4 text-base text-[var(--text-primary)] rounded-lg hover:bg-[var(--text-secondary)]/10 hover:text-[var(--accent)]"
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</header>
+
+<script>
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuIcon = document.getElementById('menu-icon');
+  const closeIcon = document.getElementById('close-icon');
+
+  menuBtn?.addEventListener('click', () => {
+    const isOpen = mobileMenu?.classList.toggle('hidden');
+    menuIcon?.classList.toggle('hidden', !isOpen);
+    closeIcon?.classList.toggle('hidden', isOpen);
+  });
+
+  // Close menu when clicking a link
+  mobileMenu?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.add('hidden');
+      menuIcon?.classList.remove('hidden');
+      closeIcon?.classList.add('hidden');
+    });
+  });
+</script>

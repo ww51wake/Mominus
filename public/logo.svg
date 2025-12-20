@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- V4: Abstract Minimalist -->
+  <!-- Represents "Moment" (Point) and "Luminous" (Orbit/Arc) -->
+  
+  <!-- The M is abstractly formed by two arcs and a central point -->
+  <path d="M25 80C25 50 25 20 25 20" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+  <path d="M75 80C75 50 75 20 75 20" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+  
+  <!-- The Spark/Moment in between -->
+  <circle cx="50" cy="50" r="8" fill="#EA580C">
+    <animate attributeName="r" values="8;10;8" dur="3s" repeatCount="indefinite" />
+  </circle>
+  
+  <!-- Connecting arc suggesting unity -->
+  <path d="M25 20Q50 50 75 20" stroke="currentColor" stroke-width="4" fill="none" opacity="0.5"/>
+</svg>

@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Datetime from './Datetime.astro';
+
+interface Props {
+  note: CollectionEntry<'notes'>;
+}
+
+const { note } = Astro.props;
+const { Content } = await note.render();
+---
+
+<div class="relative group">
+    <!-- 时间轴圆点 (定位到父容器的线上) -->
+    <!-- 父容器 pl-6 (24px), 圆点 w-3 (12px). 中心对齐: 24 + 6 = 30px 偏移 -->
+    <div class="absolute -left-[30.5px] top-2 w-3 h-3 rounded-full bg-[var(--surface)] border-2 border-[var(--text-secondary)]/30 group-hover:border-[var(--accent)] group-hover:scale-110 transition-all duration-300 z-10"></div>
+    
+    <!-- 内容区域 -->
+    <div class="text-xs text-[var(--text-secondary)] mb-1 font-mono opacity-70">
+        <Datetime date={note.data.date} />
+    </div>
+    <div class="prose prose-sm dark:prose-invert prose-p:my-0 prose-p:leading-relaxed text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors duration-300">
+        <Content />
+    </div>
+</div>

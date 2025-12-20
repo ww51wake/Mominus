@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config';
+---
+
+<BaseLayout title={`404 - ${siteConfig.title}`}>
+  <main class="container-custom py-32 text-center">
+    <h1 class="text-9xl font-serif font-bold text-[var(--accent)] mb-8">404</h1>
+    <h2 class="text-3xl font-serif font-bold mb-8">{siteConfig.ui.pageNotFound}</h2>
+    <a 
+      href="/" 
+      class="inline-block px-6 py-3 bg-[var(--surface)] border border-gray-200 dark:border-gray-800 rounded-lg hover:border-[var(--accent)] transition-colors"
+    >
+      {siteConfig.ui.backToHome}
+    </a>
+  </main>
+</BaseLayout>

@@ -1,0 +1,69 @@
+<div id="image-lightbox" class="fixed inset-0 z-[10000] bg-black/80 backdrop-blur-md hidden opacity-0 transition-all duration-300 flex items-center justify-center cursor-zoom-out">
+  <img id="lightbox-image" src="" alt="Full screen" class="max-w-[90vw] max-h-[90vh] object-contain shadow-2xl transform scale-95 transition-transform duration-300" />
+</div>
+
+<script>
+  function initLightbox() {
+    const lightbox = document.getElementById('image-lightbox');
+    const lightboxImg = document.getElementById('lightbox-image') as HTMLImageElement;
+    const articleImages = document.querySelectorAll('.prose img');
+
+    if (!lightbox || !lightboxImg) return;
+
+    // Open Lightbox
+    articleImages.forEach(img => {
+      (img as HTMLElement).style.cursor = 'zoom-in';
+      img.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = e.target as HTMLImageElement;
+        const src = target.getAttribute('src');
+        const alt = target.getAttribute('alt');
+        
+        if (src) {
+          lightboxImg.setAttribute('src', src);
+          lightboxImg.setAttribute('alt', alt || '');
+          
+          lightbox.classList.remove('hidden');
+          // Slight delay to allow display:block to apply before opacity transition
+          requestAnimationFrame(() => {
+            lightbox.classList.remove('opacity-0');
+            lightboxImg.classList.remove('scale-95');
+            lightboxImg.classList.add('scale-100');
+          });
+          
+          document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+      });
+    });
+
+    // Close Lightbox Helper
+    const closeLightbox = () => {
+      lightbox.classList.add('opacity-0');
+      lightboxImg.classList.remove('scale-100');
+      lightboxImg.classList.add('scale-95');
+      
+      setTimeout(() => {
+        lightbox.classList.add('hidden');
+        lightboxImg.setAttribute('src', '');
+        document.body.style.overflow = '';
+      }, 300);
+    };
+
+    // Close on Click
+    lightbox.addEventListener('click', closeLightbox);
+
+    // Close on Escape key
+    const handleKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) {
+        closeLightbox();
+      }
+    };
+    document.addEventListener('keydown', handleKeydown);
+  }
+
+  // Run initialization
+  initLightbox();
+  
+  // Re-run on view transitions if enabled in future
+  document.addEventListener('astro:page-load', initLightbox);
+</script>

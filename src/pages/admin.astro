@@ -1,0 +1,4 @@
+---
+// Redirect /admin to /admin/index.html (not /admin/ to avoid redirect loop)
+return Astro.redirect('/admin/index.html', 301);
+---

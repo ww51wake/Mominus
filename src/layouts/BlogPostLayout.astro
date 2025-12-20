@@ -1,0 +1,173 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import TableOfContents from '../components/ui/TableOfContents.astro';
+import Tag from '../components/ui/Tag.astro';
+import Lightbox from '../components/common/Lightbox.astro';
+import CodeBlock from '../components/ui/CodeBlock.astro';
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import { Image } from 'astro:assets';
+import Datetime from '../components/ui/Datetime.astro';
+import RelatedPosts from '../components/ui/RelatedPosts.astro';
+
+import { getReadingTime } from '../utils/reading-time';
+
+interface Props {
+  entry: CollectionEntry<'blog'>;
+  headings: MarkdownHeading[];
+  prevPost?: CollectionEntry<'blog'> | null;
+  nextPost?: CollectionEntry<'blog'> | null;
+}
+
+const { entry, headings, prevPost, nextPost } = Astro.props;
+
+// Calculate reading time
+const wordCount = entry.body.length;
+const readingTime = getReadingTime(entry.body);
+---
+
+<BaseLayout 
+  title={entry.data.title} 
+  description={entry.data.description}
+  image={entry.data.cover}
+  article={{
+    publishedTime: entry.data.date,
+    author: entry.data.author,
+    tags: entry.data.tags,
+  }}
+>
+  <main class="container-custom py-16">
+    <article class="max-w-4xl mx-auto">
+      <!-- Article Header -->
+      <header class="mb-12 text-center">
+        <h1 class="text-4xl md:text-5xl font-serif font-bold mb-4">
+          {entry.data.title}
+        </h1>
+        
+        <div class="flex items-center justify-center gap-4 text-sm text-[var(--text-secondary)]">
+          <Datetime date={entry.data.date} />
+          <span>·</span>
+          <span>{wordCount} 字</span>
+          <span>·</span>
+          <span>{readingTime}</span>
+        </div>
+
+        {entry.data.tags && entry.data.tags.length > 0 && (
+          <div class="flex items-center justify-center gap-2 mt-6 flex-wrap">
+            {entry.data.tags.map(tag => (
+              <Tag name={tag} />
+            ))}
+          </div>
+        )}
+
+        {entry.data.cover && (
+          <div class="mt-8 rounded-xl overflow-hidden shadow-lg">
+            <Image 
+              src={entry.data.cover} 
+              alt={entry.data.title} 
+              width={1200} 
+              height={630} 
+              class="w-full h-auto object-cover"
+            />
+          </div>
+        )}
+      </header>
+
+      <!-- Article Content with TOC -->
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_250px] gap-12">
+        <div class="prose prose-lg dark:prose-invert max-w-none content-width">
+          <slot />
+        </div>
+
+        <!-- Table of Contents (Desktop Only) -->
+        {headings.length > 0 && (
+          <aside class="hidden lg:block">
+            <TableOfContents headings={headings} />
+          </aside>
+        )}
+      </div>
+    </article>
+
+    <!-- Prev/Next Navigation -->
+    <nav class="max-w-4xl mx-auto mt-16 pt-8 border-t border-gray-200 dark:border-gray-800">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {prevPost ? (
+          <a href={`/blog/${prevPost.slug}`} class="group block p-6 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-[var(--accent)] transition-all duration-300">
+            <span class="text-sm text-[var(--text-secondary)] mb-2 block">← 上一篇</span>
+            <h3 class="text-lg font-serif font-bold group-hover:text-[var(--accent)] transition-colors line-clamp-2">
+              {prevPost.data.title}
+            </h3>
+          </a>
+        ) : (
+          <div />
+        )}
+        
+        {nextPost ? (
+          <a href={`/blog/${nextPost.slug}`} class="group block p-6 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-[var(--accent)] transition-all duration-300 text-right">
+            <span class="text-sm text-[var(--text-secondary)] mb-2 block">下一篇 →</span>
+            <h3 class="text-lg font-serif font-bold group-hover:text-[var(--accent)] transition-colors line-clamp-2">
+              {nextPost.data.title}
+            </h3>
+          </a>
+        ) : (
+          <div />
+        )}
+      </div>
+    </nav>
+
+    <RelatedPosts currentSlug={entry.slug} tags={entry.data.tags || []} />
+  </main>
+</BaseLayout>
+
+<Lightbox />
+<CodeBlock />
+
+<script>
+  // Search Result Highlighting & Scrolling
+  const urlParams = new URLSearchParams(window.location.search);
+  const query = urlParams.get('q');
+
+  if (query) {
+    const article = document.querySelector('.prose');
+    if (article) {
+      const keywords = [query]; 
+      
+      // Helper to highlight text nodes
+      const highlightText = (root, term) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        let node;
+        while(node = walker.nextNode()) {
+           if (node.parentNode.tagName === 'SCRIPT' || node.parentNode.tagName === 'STYLE') continue;
+           nodes.push(node);
+        }
+
+        let foundFirst = false;
+
+        nodes.forEach(node => {
+          const text = node.textContent;
+          const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+          
+          if (regex.test(text)) {
+            const span = document.createElement('span');
+            span.innerHTML = text.replace(regex, '<mark class="bg-yellow-200 dark:bg-yellow-900/50 text-inherit rounded-sm">$1</mark>');
+            node.parentNode.replaceChild(span, node);
+            
+            if (!foundFirst) {
+              setTimeout(() => {
+                span.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }, 500);
+              foundFirst = true;
+            }
+          }
+        });
+        
+        return foundFirst;
+      };
+
+      highlightText(article, query);
+    }
+  }
+</script>
+
+<!-- 样式由 global.css 统一管理 -->

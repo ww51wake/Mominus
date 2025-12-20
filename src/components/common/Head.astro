@@ -1,0 +1,55 @@
+---
+import SEO from './SEO.astro';
+import '../../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  article?: {
+    publishedTime: Date;
+    modifiedTime?: Date;
+    author?: string;
+    tags?: string[];
+  };
+  noindex?: boolean;
+}
+
+const { title, description, image, article, noindex } = Astro.props;
+---
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <!-- Enhanced SEO Component -->
+  <SEO 
+    title={title} 
+    description={description} 
+    image={image}
+    article={article}
+    noindex={noindex}
+  />
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  
+  <!-- Dark Mode Script (防止闪烁) -->
+  <script is:inline>
+    const theme = (() => {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+        return localStorage.getItem('theme');
+      }
+      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+      return 'light';
+    })();
+
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    window.localStorage.setItem('theme', theme);
+  </script>
+</head>

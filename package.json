@@ -1,0 +1,38 @@
+{
+  "name": "mominus",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.14",
+    "@fontsource/noto-sans": "^5.2.10",
+    "astro": "^5.15.9",
+    "fuse.js": "^7.1.0",
+    "lucide-react": "^0.554.0",
+    "medium-zoom": "^1.1.0",
+    "satori": "^0.18.3",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@astrojs/mdx": "^4.3.11",
+    "@astrojs/react": "^4.4.2",
+    "@astrojs/sitemap": "^3.6.0",
+    "@astrojs/tailwind": "^6.0.2",
+    "@shikijs/transformers": "^3.15.0",
+    "@tailwindcss/typography": "^0.5.19",
+    "@types/react": "^19.2.6",
+    "@types/react-dom": "^19.2.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "rehype-parse": "^9.0.1",
+    "rehype-pretty-code": "^0.14.1",
+    "rehype-stringify": "^10.0.1",
+    "tailwindcss": "^3.4.18",
+    "unist-util-visit": "^5.0.0"
+  }
+}

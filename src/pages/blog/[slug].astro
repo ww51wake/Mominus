@@ -1,0 +1,27 @@
+---
+import BlogPostLayout from '../../layouts/BlogPostLayout.astro';
+import ProseImg from '../../components/ui/ProseImg.astro';
+import { getCollection } from 'astro:content';
+import { getSortedPosts } from '../../utils/post';
+
+export async function getStaticPaths() {
+  const blogEntries = await getCollection('blog');
+  const sortedEntries = getSortedPosts(blogEntries);
+
+  return sortedEntries.map((entry, index) => ({
+    params: { slug: entry.slug },
+    props: { 
+      entry,
+      prevPost: index + 1 < sortedEntries.length ? sortedEntries[index + 1] : null,
+      nextPost: index > 0 ? sortedEntries[index - 1] : null,
+    },
+  }));
+}
+
+const { entry, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await entry.render();
+---
+
+<BlogPostLayout entry={entry} headings={headings} prevPost={prevPost} nextPost={nextPost}>
+  <Content components={{ img: ProseImg }} />
+</BlogPostLayout>

@@ -1,0 +1,161 @@
+---
+title: "Markdown 与 MDX 排版示例"
+description: "展示 Mominus 主题中各种 Markdown 元素的渲染效果，从标题到代码块，从列表到引用。"
+date: 2025-11-19
+tags: ["Markdown", "排版", "示例"]
+cover: "../../assets/images/typography-example.png"
+---
+
+
+
+## 这是一个二级标题
+
+这是一段普通的正文。Mominus 使用 Inter 字体，行高设置为 1.75，确保长时间阅读的舒适度。
+
+### 这是一个三级标题
+
+你可以在正文中使用 **加粗文字** 和 *斜体文字*，也可以组合使用 ***加粗斜体***。
+
+#### 这是一个四级标题
+
+正文中的 `代码片段` 会有特殊的背景色和等宽字体。
+
+## 列表
+
+### 无序列表
+
+- 第一项
+- 第二项
+  - 嵌套项 2.1
+  - 嵌套项 2.2
+- 第三项
+
+### 有序列表
+
+1. 准备工作
+2. 开始执行
+3. 验证结果
+4. 总结反思
+
+### 任务列表
+
+- [x] 完成博客主题开发
+- [x] 编写使用文档
+- [ ] 添加评论系统
+- [ ] 集成搜索功能
+
+## 引用
+
+> 最好的设计是看不见的设计。  
+> — Dieter Rams
+
+嵌套引用：
+
+> 这是第一层引用
+>
+> > 这是第二层引用
+> >
+> > > 这是第三层引用
+
+## 代码块
+
+### JavaScript 示例
+
+```javascript
+function calculateReadingTime(content) {
+  const wordsPerMinute = 200;
+  const wordCount = content.length;
+  return Math.ceil(wordCount / wordsPerMinute);
+}
+
+const time = calculateReadingTime('你的文章内容');
+console.log('预计阅读时长：' + time + ' 分钟');
+```
+
+### Python 示例
+
+```python
+def greet(name: str) -> str:
+    """返回问候语"""
+    return f"Hello, {name}!"
+
+if __name__ == "__main__":
+    print(greet("Mominus"))
+```
+
+### CSS 示例
+
+```css
+.container {
+  max-width: 65ch;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+}
+```
+
+## 表格
+
+| 功能 | 支持情况 | 说明 |
+|------|---------|------|
+| 暗黑模式 | ✅ | 支持系统跟随和手动切换 |
+| 阅读进度 | ✅ | 顶部进度条实时更新 |
+| 目录导航 | ✅ | 桌面端右侧悬浮 |
+| 全站搜索 | ⏳ | 计划集成 Pagefind |
+
+## 链接
+
+这是一个 [内部链接](/about)，这是一个 [外部链接](https://astro.build)。
+
+也可以使用脚注链接[^1]。
+
+[^1]: 这是一个脚注示例。
+
+## 分隔线
+
+---
+
+## 图片
+
+由于是示例文章，暂不插入图片。你可以使用标准 Markdown 语法：
+
+```markdown
+![图片描述](/images/your-image.jpg)
+```
+
+或者使用 HTML 标签控制尺寸：
+
+```html
+<img src="/images/your-image.jpg" alt="描述" width="300" />
+```
+
+## 特殊元素
+
+### 键盘按键
+
+按下 <kbd>Cmd</kbd> + <kbd>K</kbd> 打开命令面板（计划功能）。
+
+### 行内 HTML
+
+这是一段包含 <span style="color: var(--accent);">自定义颜色</span> 的文字。
+
+### 删除线与下划线
+
+~~这段文字已被删除~~
+
+<u>这段文字有下划线</u>
+
+## 结语
+
+以上展示了 Mominus 主题支持的各种 Markdown 排版元素。
+
+如果你想添加更多自定义样式，可以：
+1. 修改 `src/styles/global.css` 中的 prose 样式
+2. 在 MDX 文件中直接使用 React 组件（MDX 的强大之处）
+
+祝你写作愉快！ 📝

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { getUniqueTags } from '../utils/post';
+import Tag from '../components/ui/Tag.astro';
+
+import { siteConfig } from '../config';
+
+const allPosts = await getCollection('blog');
+const tags = getUniqueTags(allPosts);
+---
+
+<BaseLayout title={`${siteConfig.ui.tags} - ${siteConfig.title}`}>
+  
+  <main class="container-custom py-16">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-4xl font-serif font-bold mb-12">{siteConfig.ui.tags}</h1>
+      
+      <div class="flex flex-wrap gap-4">
+        {tags.map(([tag, count]) => (
+          <Tag name={tag} count={count} size="md" />
+        ))}
+      </div>
+    </div>
+  </main>
+
+</BaseLayout>

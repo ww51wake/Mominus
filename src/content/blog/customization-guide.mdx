@@ -1,0 +1,187 @@
+---
+title: "5 分钟自定义你的 Mominus 博客"
+description: "从配色到字体，手把手教你打造独一无二的博客主题。"
+date: 2025-11-17
+tags: ["教程", "自定义", "博客"]
+---
+
+## 开始之前
+
+恭喜你选择了 Mominus！虽然默认主题已经很优雅，但每个人都应该有自己的风格。这篇教程将教你如何在 **5 分钟内** 完成基础自定义。
+
+## 第一步：修改配色方案
+
+### 更改强调色
+
+打开 `src/styles/global.css`，找到这两行：
+
+```css
+:root {
+  --accent: #EA580C; /* 这是 Light Mode 的强调色 */
+}
+
+.dark {
+  --accent: #F97316; /* 这是 Dark Mode 的强调色 */
+}
+```
+
+你可以替换为任何你喜欢的颜色，例如：
+
+- **科技蓝**: `#0070F3`
+- **优雅紫**: `#8B5CF6`
+- **活力粉**: `#EC4899`
+
+### 调整背景色
+
+如果你想要更温暖（或更冷）的背景色：
+
+```css
+:root {
+  --background: #FAFAFA; /* 默认暖白色 */
+}
+```
+
+试试这些：
+- 纯白: `#FFFFFF`
+- 米色: `#F5F5DC`
+- 冷白: `#F0F4F8`
+
+## 第二步：替换字体
+
+### 使用其他 Google Fonts
+
+在 `src/styles/global.css` 的顶部，找到 Google Fonts 引入：
+
+```css
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display...');
+```
+
+你可以替换为：
+- **现代感**: Montserrat + Open Sans
+- **技术风**: Space Grotesk + IBM Plex Sans
+- **文艺风**: Crimson Pro + Lora
+
+然后在 `tailwind.config.mjs` 更新字体栈：
+
+```javascript
+fontFamily: {
+  serif: ['Your Serif Font', 'Georgia', 'serif'],
+  sans: ['Your Sans Font', 'system-ui', 'sans-serif'],
+}
+```
+
+### 使用系统字体（最快）
+
+如果你追求极致性能，可以完全不引入 WebFont：
+
+```javascript
+fontFamily: {
+  serif: ['Georgia', 'Times New Roman', 'serif'],
+  sans: ['system-ui', '-apple-system', 'sans-serif'],
+}
+```
+
+## 第三步：自定义导航栏
+
+打开 `src/components/Header.astro`，你可以：
+
+### 添加/删除导航链接
+
+```astro
+<a href="/projects" class="...">项目</a>
+<a href="/gallery" class="...">相册</a>
+```
+
+### 修改 Logo 文字
+
+```astro
+<a href="/" class="...">
+  Your Blog Name  <!-- 替换 "Mominus" -->
+</a>
+```
+
+### 调整导航栏高度
+
+```astro
+<nav class="... py-4">  <!-- 改为 py-6 会更高 -->
+```
+
+## 第四步：个性化首页
+
+编辑 `src/pages/index.astro`：
+
+### 修改 Hero 文案
+
+```astro
+<h1 class="...">
+  你的博客名称
+</h1>
+<p class="...">
+  一句话介绍你自己或博客定位
+</p>
+```
+
+### 调整最新文章数量
+
+```javascript
+const publishedPosts = allPosts
+  .filter(post => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5);  // 改为 .slice(0, 3) 只显示 3 篇
+```
+
+## 第五步：修改页脚信息
+
+打开 `src/components/Footer.astro`：
+
+### 更新社交链接
+
+```astro
+<li><a href="https://github.com/yourusername">GitHub</a></li>
+<li><a href="https://twitter.com/yourusername">Twitter</a></li>
+```
+
+### 添加备案信息（如果需要）
+
+```astro
+<p>&copy; 2025 Your Name. 
+  <a href="https://beian.miit.gov.cn">京ICP备12345678号</a>
+</p>
+```
+
+## 进阶技巧
+
+### 添加自定义 CSS 动画
+
+在 `src/styles/global.css` 底部添加：
+
+```css
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+```
+
+然后在任何组件中使用 `class="animate-fade-in"`。
+
+### 集成评论系统
+
+推荐使用 [Giscus](https://giscus.app)（基于 GitHub Discussions）。
+
+在博客详情页底部添加 Giscus 组件即可。
+
+## 总结
+
+以上 5 个步骤可以让你的博客拥有独特的风格。记住：
+
+- ✅ 修改配色要保持对比度（WCAG AAA 标准）
+- ✅ 字体不要超过 3 种
+- ✅ 每次修改后运行 `npm run dev` 实时预览
+
+更多高级自定义，请参考 [Astro 官方文档](https://astro.build)。
+
+祝你拥有一个美好的博客！ ✨

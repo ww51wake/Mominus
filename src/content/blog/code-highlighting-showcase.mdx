@@ -1,0 +1,444 @@
+---
+title: "极致代码高亮功能展示"
+description: "展示 Mominus 主题中基于 Shiki 的极致代码高亮系统，包括行号、Diff、行高亮、Focus、错误警告、文件名显示等所有高级功能。"
+date: 2025-11-25
+tags: ["代码高亮", "Shiki", "功能展示"]
+cover: "../../assets/images/typography-example.png"
+pinned: true
+---
+
+## 🎨 功能概览
+
+Mominus 主题现已集成**极致代码高亮系统**，基于 **Shiki** (使用 TextMate 语法)，提供以下功能：
+
+- ✅ **行号显示** - 自动显示代码行号
+- ✅ **文件名显示** - 显示代码块的文件名标题
+- ✅ **Diff 支持** - 显示代码的添加和删除
+- ✅ **行高亮** - 高亮重要代码行
+- ✅ **Focus 模式** - 聚焦特定行，其他行自动淡化
+- ✅ **错误/警告级别** - 标记错误和警告行
+- ✅ **词级高亮** - 高亮特定单词或变量
+- ✅ **复制按钮** - 一键复制代码（所有代码块自动添加）
+- ✅ **亮/暗主题** - 自动跟随系统主题
+- ✅ **多语言支持** - 支持几乎所有编程语言
+
+---
+
+## 📝 基础代码块
+
+### JavaScript 示例
+
+```javascript
+function greet(name) {
+  const message = `Hello, ${name}!`;
+  console.log(message);
+  return message;
+}
+
+greet('Mominus');
+```
+
+### TypeScript 示例
+
+```typescript
+interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
+function createUser(data: Partial<User>): User {
+  return {
+    id: Date.now(),
+    name: data.name || 'Anonymous',
+    email: data.email || 'user@example.com'
+  };
+}
+
+const user = createUser({ name: 'Alice' });
+console.log(user);
+```
+
+### Python 示例
+
+```python
+def fibonacci(n: int) -> int:
+    """计算斐波那契数列的第 n 项"""
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+# 使用记忆化优化
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fibonacci_fast(n: int) -> int:
+    if n <= 1:
+        return n
+    return fibonacci_fast(n - 1) + fibonacci_fast(n - 2)
+
+print(fibonacci_fast(50))
+```
+
+---
+
+## 📁 文件名显示
+
+使用 `title="文件名"` 或 `file="路径"` 语法在代码块顶部显示文件名：
+
+### 基础文件名
+
+```javascript title="app.js"
+function initApp() {
+  console.log('App initialized');
+}
+
+initApp();
+```
+
+### 带路径的文件名
+
+```typescript title="src/components/Button.tsx"
+interface ButtonProps {
+  label: string;
+  onClick: () => void;
+}
+
+export function Button({ label, onClick }: ButtonProps) {
+  return (
+    <button onClick={onClick} className="btn">
+      {label}
+    </button>
+  );
+}
+```
+
+### 配置文件示例
+
+```json title="package.json"
+{
+  "name": "my-app",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  }
+}
+```
+
+### Python 模块文件
+
+```python title="utils/helper.py"
+def format_date(date):
+    """格式化日期为字符串"""
+    return date.strftime('%Y-%m-%d')
+
+def validate_email(email):
+    """验证电子邮件格式"""
+    import re
+    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    return re.match(pattern, email) is not None
+```
+
+---
+
+## 🔴 Diff 功能展示
+
+使用 `// [!code ++]` 和 `// [!code --]` 标记添加和删除的行：
+
+```javascript
+function calculate(a, b) {
+  const result = a + b; // [!code --]
+  const result = a * b; // [!code ++]
+  return result;
+}
+
+// 旧的实现
+function oldApi() { // [!code --]
+  return fetch('/api/v1/data'); // [!code --]
+} // [!code --]
+
+// 新的实现
+function newApi() { // [!code ++]
+  return fetch('/api/v2/data', { // [!code ++]
+    headers: { 'Content-Type': 'application/json' } // [!code ++]
+  }); // [!code ++]
+} // [!code ++]
+```
+
+---
+
+## ⭐ 行高亮功能
+
+使用 `// [!code highlight]` 标记需要高亮的行：
+
+```typescript
+interface Config {
+  apiUrl: string;
+  timeout: number;
+  retries: number;
+}
+
+const config: Config = { // [!code highlight]
+  apiUrl: 'https://api.example.com', // [!code highlight]
+  timeout: 5000,
+  retries: 3
+};
+
+async function fetchData(endpoint: string) {
+  const response = await fetch(`${config.apiUrl}${endpoint}`); // [!code highlight]
+  return response.json();
+}
+```
+
+---
+
+## 🎯 Focus 模式
+
+使用 `// [!code focus]` 聚焦重要代码，其他行会自动淡化（hover 时恢复）：
+
+```javascript
+function processData(data) {
+  // 数据验证
+  if (!data) {
+    throw new Error('Data is required');
+  }
+
+  // 核心处理逻辑 - 这部分最重要！
+  const processed = data // [!code focus]
+    .filter(item => item.active) // [!code focus]
+    .map(item => ({ // [!code focus]
+      ...item, // [!code focus]
+      timestamp: Date.now() // [!code focus]
+    })); // [!code focus]
+
+  // 返回结果
+  return processed;
+}
+```
+
+---
+
+## ❌ 错误和警告级别
+
+使用 `// [!code error]` 和 `// [!code warning]` 标记错误和警告：
+
+```javascript
+function divide(a, b) {
+  // 潜在的除零错误
+  return a / b; // [!code error]
+  
+  // 推荐的安全实现
+  if (b === 0) { // [!code warning]
+    console.warn('Division by zero'); // [!code warning]
+    return 0; // [!code warning]
+  } // [!code warning]
+  return a / b;
+}
+
+// 类型不安全的代码
+let value = getUserInput(); // [!code warning]
+processValue(value); // [!code error]
+
+// 安全的实现
+let value: string = getUserInput(); // [!code ++]
+if (typeof value === 'string') { // [!code ++]
+  processValue(value); // [!code ++]
+} // [!code ++]
+```
+
+---
+
+## 🌈 词级高亮
+
+使用 `// [!code word:xxx]` 高亮特定的单词或变量：
+
+```javascript
+const API_KEY = 'your-api-key-here'; // [!code word:API_KEY]
+const API_URL = 'https://api.example.com';
+
+async function authenticate() {
+  const response = await fetch(API_URL, { // [!code word:API_URL]
+    headers: {
+      'Authorization': `Bearer ${API_KEY}` // [!code word:API_KEY]
+    }
+  });
+  
+  if (!response.ok) {
+    throw new Error('Authentication failed');
+  }
+  
+  return response.json();
+}
+
+// API_KEY 会在所有出现的地方被高亮
+console.log('Using API_KEY:', API_KEY); // [!code word:API_KEY]
+```
+
+---
+
+## 📋 元数据高亮
+
+使用花括号 `{1,3-5}` 在代码块标识符后指定要高亮的行：
+
+```javascript {1,3-5}
+function complexCalculation(x, y, z) {
+  const step1 = x * 2;
+  const step2 = y + 10;
+  const step3 = z ** 2;
+  const result = step1 + step2 - step3;
+  return result;
+}
+
+const output = complexCalculation(5, 3, 2);
+console.log(output);
+```
+
+---
+
+## 🔄 组合使用示例
+
+可以同时使用多个功能：
+
+```typescript {1,3,8-10}
+// API 客户端实现
+class ApiClient { // [!code focus]
+  private baseUrl: string; // [!code focus]
+  private timeout: number = 5000; // [!code warning]
+
+  constructor(baseUrl: string) {
+    this.baseUrl = baseUrl;
+    this.timeout = 30000; // [!code ++]
+  }
+
+  async get(endpoint: string) { // [!code focus]
+    const url = `${this.baseUrl}${endpoint}`; // [!code word:baseUrl]
+    
+    const response = await fetch(url); // [!code --]
+    const response = await fetch(url, { // [!code ++]
+      timeout: this.timeout // [!code ++]
+    }); // [!code ++]
+    
+    if (!response.ok) {
+      throw new Error('Request failed'); // [!code error]
+    }
+    
+    return response.json(); // [!code focus]
+  }
+}
+
+const client = new ApiClient('https://api.example.com'); // [!code highlight]
+```
+
+---
+
+## 🎨 多语言支持
+
+### Rust
+
+```rust
+fn main() {
+    let numbers = vec![1, 2, 3, 4, 5];
+    
+    let sum: i32 = numbers // [!code highlight]
+        .iter() // [!code highlight]
+        .sum(); // [!code highlight]
+    
+    println!("Sum: {}", sum);
+}
+```
+
+### Go
+
+```go
+package main
+
+import "fmt"
+
+func fibonacci(n int) int { // [!code focus]
+    if n <= 1 { // [!code focus]
+        return n // [!code focus]
+    } // [!code focus]
+    return fibonacci(n-1) + fibonacci(n-2) // [!code focus]
+} // [!code focus]
+
+func main() {
+    result := fibonacci(10)
+    fmt.Println(result)
+}
+```
+
+### SQL
+
+```sql
+-- 用户查询优化
+SELECT 
+  u.id, 
+  u.name,
+  COUNT(o.id) as order_count // [!code highlight]
+FROM users u
+LEFT JOIN orders o ON u.id = o.user_id // [!code --]
+INNER JOIN orders o ON u.id = o.user_id // [!code ++]
+WHERE u.created_at > '2024-01-01' // [!code warning]
+GROUP BY u.id, u.name
+HAVING COUNT(o.id) > 0 // [!code highlight]
+ORDER BY order_count DESC
+LIMIT 10;
+```
+
+### CSS/SCSS
+
+```scss
+.button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); // [!code highlight]
+  color: white;
+  border: none; // [!code --]
+  border: 2px solid transparent; // [!code ++]
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px); // [!code focus]
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2); // [!code focus]
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed; // [!code error]
+  }
+}
+```
+
+
+---
+
+## 🎯 最佳实践
+
+1. **适度使用高亮** - 不要高亮过多行，保持重点突出
+2. **Diff 清晰** - 使用 diff 时确保上下文完整
+3. **Focus 谨慎** - Focus 模式适合教程和文档，不适合大段代码
+4. **错误标记** - 使用错误/警告标记来指出常见陷阱
+5. **词级高亮** - 用于强调变量名、关键字等重要标识符
+
+---
+
+## 🚀 技术栈
+
+- **Shiki** - 基于 TextMate 语法的代码高亮引擎
+- **@shikijs/transformers** - 提供高级转换功能
+- **Astro** - 静态站点生成器
+- **CSS Variables** - 支持亮/暗主题切换
+
+---
+
+## 💡 提示
+
+- 所有代码块都支持水平滚动
+- 亮/暗主题会自动跟随系统设置
+- 复制功能会自动去除行号
+- 支持触摸设备的滑动操作
+- 打印时会优化显示效果
+
+享受极致的代码阅读体验吧！ 🎉

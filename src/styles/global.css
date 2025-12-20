@@ -1,0 +1,139 @@
+/* Google Fonts Import */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono&display=swap');
+@import './scrollbar.css';
+@import './codeblock.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #FAFAFA;
+    --surface: #FFFFFF;
+    --text-primary: #171717;
+    --text-secondary: #525252;
+    --accent: #EA580C;
+  }
+
+  .dark {
+    --background: #121212;
+    --surface: #1E1E1E;
+    --text-primary: #E5E5E5;
+    --text-secondary: #A3A3A3;
+    --accent: #F97316;
+  }
+
+  body {
+    @apply bg-[var(--background)] text-[var(--text-primary)] font-sans;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-serif scroll-mt-24;
+  }
+
+}
+
+@layer utilities {
+  .container-custom {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .content-width {
+    @apply max-w-[65ch] mx-auto;
+  }
+}
+
+/* ===================================
+   Prose 文章样式（统一管理）
+   =================================== */
+
+.prose {
+  color: var(--text-primary);
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--text-primary);
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.prose a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.prose a:hover {
+  text-decoration: underline;
+}
+
+/* 行内代码样式 */
+.prose code:not(pre code) {
+  background: var(--surface);
+  padding: 0.2em 0.4em;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+  color: var(--accent);
+  font-weight: 500;
+  border: 1px solid rgba(234, 88, 12, 0.2);
+}
+
+.dark .prose code:not(pre code) {
+  border-color: rgba(249, 115, 22, 0.3);
+}
+
+/* ===================================
+   主题切换无感过渡（位于文件末尾，最高优先级）
+   =================================== */
+
+/* 为所有元素添加颜色过渡，确保主题切换时无感 */
+*,
+*::before,
+*::after {
+  transition-property: color, background-color, border-color, fill, stroke;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+/* 主题切换时强制统一过渡（由 ThemeToggle.astro JS 控制） */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property: color, background-color, border-color, fill, stroke, opacity, box-shadow !important;
+  transition-duration: 200ms !important;
+  transition-timing-function: ease-out !important;
+  transition-delay: 0s !important;
+}
+
+/* ===================================
+   Animations
+   =================================== */
+
+@keyframes scroll-down {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.animate-scroll-down {
+  animation: scroll-down 1.5s infinite;
+}

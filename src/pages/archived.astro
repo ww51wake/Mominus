@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { getPostsByYear } from '../utils/post';
+
+import Datetime from '../components/ui/Datetime.astro';
+import { siteConfig } from '../config';
+
+const allPosts = await getCollection('blog');
+const postsByYear = getPostsByYear(allPosts);
+
+const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
+---
+
+<BaseLayout title={`${siteConfig.ui.archive} - ${siteConfig.title}`}>
+  
+  <main class="container-custom py-16">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-4xl font-serif font-bold mb-12">{siteConfig.ui.archive}</h1>
+      
+      {years.map(year => (
+        <section class="mb-12">
+          <h2 class="text-2xl font-serif font-bold mb-6 text-[var(--accent)]">{year}</h2>
+          <ul class="space-y-4">
+            {postsByYear[Number(year)].map(post => (
+              <li class="flex items-baseline gap-4">
+                <Datetime 
+                  date={post.data.date} 
+                  class="text-sm text-[var(--text-secondary)] min-w-[100px]"
+                  formatOptions={{ month: '2-digit', day: '2-digit' }}
+                />
+                <a href={`/blog/${post.slug}`} class="hover:text-[var(--accent)] transition-colors">
+                  {post.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </main>
+</BaseLayout>
