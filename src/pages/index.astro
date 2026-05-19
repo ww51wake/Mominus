@@ -3,11 +3,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/ui/PostCard.astro';
 import NoteCard from '../components/ui/NoteCard.astro';
 import { getCollection } from 'astro:content';
-import { getSortedPosts } from '../utils/post';
+import { getSortedPosts, getUniqueTags } from '../utils/post';
 import { siteConfig } from '../config';
 
 const allPosts = await getCollection('blog');
-const publishedPosts = getSortedPosts(allPosts).slice(0, siteConfig.postsPerPage);
+const allNotes = await getCollection('notes');
+const sortedPosts = getSortedPosts(allPosts);
+const latestNotes = allNotes.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const publishedPosts = sortedPosts.slice(0, siteConfig.postsPerPage);
+const totalPages = Math.ceil(sortedPosts.length / siteConfig.postsPerPage);
+const featuredTags = getUniqueTags(allPosts)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 4);
 
 // 简单的图标映射
 const getSocialIcon = (label: string) => {
@@ -97,15 +104,21 @@ const getSocialIcon = (label: string) => {
         <!-- Pagination / Load More Style -->
         <div class="pt-10 border-t border-[var(--text-secondary)]/20 flex justify-between items-center">
             <span class="text-sm text-[var(--text-secondary)]">
-                显示第 1 页，共 {Math.ceil(getSortedPosts(allPosts).length / siteConfig.postsPerPage)} 页
+                显示第 1 页，共 {totalPages} 页
             </span>
-            <a 
-                href="/page/2" 
-                class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--surface)] border border-[var(--text-secondary)]/20 rounded-lg text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all group"
-            >
-                <span>下一页</span>
-                <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-            </a>
+            {totalPages > 1 ? (
+              <a 
+                  href="/page/2" 
+                  class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--surface)] border border-[var(--text-secondary)]/20 rounded-lg text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all group"
+              >
+                  <span>下一页</span>
+                  <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+              </a>
+            ) : (
+              <span class="inline-flex items-center gap-2 px-5 py-2.5 border border-transparent text-sm font-medium text-[var(--text-secondary)]/50 cursor-not-allowed">
+                已经是最后一页
+              </span>
+            )}
         </div>
       </div>
 
@@ -119,7 +132,7 @@ const getSocialIcon = (label: string) => {
             </h3>
             <!-- 时间轴容器：由父级画线，确保连续 -->
             <div class="relative border-l border-[var(--text-secondary)]/20 ml-2 space-y-8 pl-6">
-                {(await getCollection('notes')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3).map(note => (
+                {latestNotes.map(note => (
                     <NoteCard note={note} />
                 ))}
             </div>
@@ -130,12 +143,12 @@ const getSocialIcon = (label: string) => {
 
         <!-- Popular Tags (Optional) -->
         <div>
-             <h3 class="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-4">
                 Topics
             </h3>
             <div class="flex flex-wrap gap-2">
-                {['Design', 'Code', 'Life', 'Astro'].map(tag => (
-                    <a href={`/tags/${tag.toLowerCase()}`} class="text-xs px-2 py-1 text-[var(--text-primary)] bg-[var(--surface)] border border-[var(--text-secondary)]/20 rounded hover:border-[var(--accent)] hover:text-[var(--accent)]">
+                {featuredTags.map(([tag]) => (
+                    <a href={`/tags/${encodeURIComponent(tag)}`} class="text-xs px-2 py-1 text-[var(--text-primary)] bg-[var(--surface)] border border-[var(--text-secondary)]/20 rounded hover:border-[var(--accent)] hover:text-[var(--accent)]">
                         #{tag}
                     </a>
                 ))}

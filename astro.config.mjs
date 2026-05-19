@@ -16,14 +16,28 @@ import {
 import rehypeCodeTitle from './src/utils/rehype-code-title.mjs';
 import { transformerCodeTitle } from './src/utils/shiki-transformer-title.mjs';
 
+const ensureTrailingSlash = (value) => value.endsWith('/') ? value : `${value}/`;
+const site = ensureTrailingSlash(process.env.SITE_URL?.trim() || 'https://example.com/');
+const shouldIncludeInSitemap = (page) => {
+    const pathname = new URL(page).pathname;
+
+    if (pathname === '/page/1/' || pathname === '/admin/' || pathname === '/posts/') {
+        return false;
+    }
+
+    return !pathname.startsWith('/posts/');
+};
+
 // https://astro.build/config
 export default defineConfig({
-    site: 'https://your-domain.com/', // 你的实际域名（与 src/config.ts 保持一致）
+    site,
     integrations: [
         tailwind(),
         react(),
         mdx(),
-        sitemap()
+        sitemap({
+            filter: shouldIncludeInSitemap,
+        })
     ],
     markdown: {
         // Rehype 插件 - 在 HTML 生成后运行（更可靠）

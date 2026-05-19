@@ -21,32 +21,58 @@ const {
   image,
   article,
   noindex = false,
-  canonicalURL = new URL(Astro.url.pathname, Astro.site),
+  canonicalURL,
 } = Astro.props;
 
-// Build full URLs
-const siteURL = Astro.site?.origin || 'http://localhost:4321';
-const canonical = typeof canonicalURL === 'string' ? canonicalURL : canonicalURL.href;
+const PLACEHOLDER_HOSTS = new Set(['example.com', 'your-domain.com']);
+
+const getConfiguredSite = () => {
+  if (!Astro.site) return undefined;
+
+  const hostname = Astro.site.hostname.toLowerCase();
+  if (PLACEHOLDER_HOSTS.has(hostname)) return undefined;
+
+  return Astro.site;
+};
+
+const configuredSite = getConfiguredSite();
+const siteURL = configuredSite?.origin;
+
+const toAbsoluteUrl = (value?: string) => {
+  if (!value) return undefined;
+  if (/^https?:\/\//i.test(value)) return value;
+  if (!configuredSite) return value;
+  return new URL(value, configuredSite).href;
+};
+
+const canonical = canonicalURL
+  ? typeof canonicalURL === 'string'
+    ? canonicalURL
+    : canonicalURL.href
+  : configuredSite
+    ? new URL(Astro.url.pathname, configuredSite).href
+    : undefined;
 
 // Determine OG image
-let ogImage = image;
+let ogImage = toAbsoluteUrl(image);
 if (!ogImage && article) {
-  // For blog posts, use the dynamic OG image
   const slug = Astro.url.pathname.replace('/blog/', '').replace('/', '');
-  ogImage = `${siteURL}/og/${slug}.png`;
+  ogImage = toAbsoluteUrl(`/og/${slug}.png`);
 } else if (!ogImage) {
-  // Fallback to a default site image if you have one
-  ogImage = `${siteURL}/default-og.png`; // You can create a default OG image
+  ogImage = toAbsoluteUrl('/banner.png') || '/banner.png';
 }
 
 // Full page title
-const fullTitle = title === siteConfig.title ? title : `${title} - ${siteConfig.title}`;
+const fullTitle =
+  title === siteConfig.title || title.endsWith(` - ${siteConfig.title}`)
+    ? title
+    : `${title} - ${siteConfig.title}`;
 
 // Schema.org structured data
 const schemaOrgWebPage = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
-  url: canonical,
+  ...(canonical ? { url: canonical } : {}),
   name: fullTitle,
   description: description,
   inLanguage: 'zh-CN',
@@ -68,16 +94,24 @@ const schemaOrgArticle = article
       publisher: {
         '@type': 'Organization',
         name: siteConfig.title,
-        logo: {
-          '@type': 'ImageObject',
-          url: `${siteURL}/logo.svg`,
-        },
+        ...(siteURL
+          ? {
+              logo: {
+                '@type': 'ImageObject',
+                url: `${siteURL}/logo.svg`,
+              },
+            }
+          : {}),
       },
       keywords: article.tags?.join(', '),
-      mainEntityOfPage: {
-        '@type': 'WebPage',
-        '@id': canonical,
-      },
+      ...(canonical
+        ? {
+            mainEntityOfPage: {
+              '@type': 'WebPage',
+              '@id': canonical,
+            },
+          }
+        : {}),
     }
   : null;
 ---
@@ -87,11 +121,11 @@ const schemaOrgArticle = article
 <meta name="title" content={fullTitle} />
 <meta name="description" content={description} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
-<link rel="canonical" href={canonical} />
+{canonical && <link rel="canonical" href={canonical} />}
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content={article ? 'article' : 'website'} />
-<meta property="og:url" content={canonical} />
+{canonical && <meta property="og:url" content={canonical} />}
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={ogImage} />
@@ -113,7 +147,7 @@ const schemaOrgArticle = article
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:url" content={canonical} />
+{canonical && <meta name="twitter:url" content={canonical} />}
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />

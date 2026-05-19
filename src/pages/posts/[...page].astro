@@ -1,6 +1,4 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/ui/PostCard.astro';
 import { getCollection } from 'astro:content';
 import { getSortedPosts } from '../../utils/post';
 import { siteConfig } from '../../config';
@@ -8,42 +6,12 @@ import { siteConfig } from '../../config';
 export async function getStaticPaths({ paginate }) {
   const allPosts = await getCollection('blog');
   const sortedPosts = getSortedPosts(allPosts);
-  
+
   return paginate(sortedPosts, { pageSize: siteConfig.postsPerPage });
 }
 
 const { page } = Astro.props;
+const target = page.currentPage === 1 ? '/' : `/page/${page.currentPage}`;
+
+return Astro.redirect(target, 301);
 ---
-
-<BaseLayout title={`${siteConfig.ui.archive} - ${siteConfig.title}`}>
-  <main class="container-custom py-16">
-    <div class="max-w-4xl mx-auto">
-      <h1 class="text-4xl font-serif font-bold mb-12">所有文章</h1>
-      
-      <div class="space-y-8 mb-12">
-        {page.data.map((post) => (
-          <PostCard post={post} />
-        ))}
-      </div>
-
-      <!-- Pagination -->
-      <div class="flex justify-between items-center pt-8 border-t border-gray-200 dark:border-gray-800">
-        {page.url.prev ? (
-          <a href={page.url.prev} class="px-4 py-2 bg-[var(--surface)] border border-gray-200 dark:border-gray-800 rounded hover:border-[var(--accent)] transition-colors">
-            ← 上一页
-          </a>
-        ) : <div />}
-        
-        <span class="text-sm text-[var(--text-secondary)]">
-          第 {page.currentPage} 页 / 共 {page.lastPage} 页
-        </span>
-
-        {page.url.next ? (
-          <a href={page.url.next} class="px-4 py-2 bg-[var(--surface)] border border-gray-200 dark:border-gray-800 rounded hover:border-[var(--accent)] transition-colors">
-            下一页 →
-          </a>
-        ) : <div />}
-      </div>
-    </div>
-  </main>
-</BaseLayout>

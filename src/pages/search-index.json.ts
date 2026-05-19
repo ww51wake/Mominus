@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { getSortedPosts } from '../utils/post';
 
 function stripMarkdown(content: string) {
   if (!content) return '';
@@ -30,11 +31,11 @@ function stripMarkdown(content: string) {
 }
 
 export async function GET() {
-  const posts = await getCollection('blog');
+  const posts = getSortedPosts(await getCollection('blog'));
   
   const searchIndex = posts.map((post) => ({
     title: post.data.title,
-    description: post.data.description,
+    description: post.data.description ?? '',
     tags: post.data.tags,
     slug: post.slug,
     body: stripMarkdown(post.body), // Clean markdown content

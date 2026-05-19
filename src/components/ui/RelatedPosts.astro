@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
 import Datetime from './Datetime.astro';
+import { getSortedPosts } from '../../utils/post';
 
 interface Props {
   currentSlug: string;
@@ -11,7 +12,7 @@ interface Props {
 const { currentSlug, tags } = Astro.props;
 
 // Get all posts
-const allPosts = await getCollection('blog');
+const allPosts = getSortedPosts(await getCollection('blog'));
 
 // Filter related posts
 const relatedPosts = allPosts

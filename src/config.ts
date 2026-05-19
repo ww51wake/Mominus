@@ -1,5 +1,18 @@
 import type { SiteConfig } from './types';
 
+const ensureTrailingSlash = (value: string) => value.endsWith('/') ? value : `${value}/`;
+const env = (key: string) => process.env[key]?.trim();
+
+const siteUrl = ensureTrailingSlash(env('SITE_URL') || 'https://example.com/');
+const title = env('SITE_TITLE') || 'Mominus';
+const description = env('SITE_DESCRIPTION') || '捕捉灵感的瞬间，照亮思想的深度。';
+const author = env('SITE_AUTHOR') || title;
+const twitterHandle = env('TWITTER_HANDLE');
+const githubUrl = env('GITHUB_URL');
+const twitterProfileUrl = twitterHandle
+    ? `https://twitter.com/${twitterHandle.replace(/^@/, '')}`
+    : undefined;
+
 /**
  * 站点配置
  * 
@@ -16,20 +29,20 @@ export const siteConfig: SiteConfig = {
     // ============================================
     // 基本信息 - 请根据需要修改
     // ============================================
-    title: 'Mominus',
-    description: '捕捉灵感的瞬间，照亮思想的深度。',
-    author: 'Mominus',
+    title,
+    description,
+    author,
     
     // ============================================
     // 站点 URL - 部署前必须修改！
     // ============================================
-    site: 'https://your-domain.com/',
+    site: siteUrl,
     
     // ============================================
     // 社交信息（可选）
     // ============================================
-    twitter: '@your_twitter',
-    email: 'your@email.com',
+    twitter: twitterHandle,
+    email: env('CONTACT_EMAIL'),
     
     // ============================================
     // 导航链接
@@ -45,8 +58,8 @@ export const siteConfig: SiteConfig = {
     // 社交链接
     // ============================================
     socialLinks: [
-        { href: 'https://github.com/your-username', label: 'GitHub' },
-        { href: 'https://twitter.com/your-username', label: 'Twitter' },
+        ...(githubUrl ? [{ href: githubUrl, label: 'GitHub' }] : []),
+        ...(twitterProfileUrl ? [{ href: twitterProfileUrl, label: 'Twitter' }] : []),
         { href: '/rss.xml', label: 'RSS' },
     ],
     

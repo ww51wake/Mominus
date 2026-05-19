@@ -1,17 +1,30 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import NoteCard from '../components/ui/NoteCard.astro';
+import { getCollection } from 'astro:content';
+import { siteConfig } from '../config';
+
+const notes = (await getCollection('notes'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<BaseLayout title="笔记 - Mominus">
-  
+<BaseLayout title={`笔记 - ${siteConfig.title}`}>
   <main class="container-custom py-16">
     <div class="max-w-4xl mx-auto">
       <h1 class="text-4xl font-serif font-bold mb-8">笔记</h1>
-      <p class="text-[var(--text-secondary)]">
-        笔记功能即将上线...
+      <p class="text-[var(--text-secondary)] mb-12">
+        这里收录一些更短、更即时的想法与记录。
       </p>
-    </div>
-  </main>
 
+      {notes.length > 0 ? (
+        <div class="relative border-l border-[var(--text-secondary)]/20 ml-2 space-y-8 pl-6">
+          {notes.map((note) => (
+            <NoteCard note={note} />
+          ))}
+        </div>
+      ) : (
+        <p class="text-[var(--text-secondary)]">还没有公开笔记。</p>
+      )}
+    </div>
   </main>
 </BaseLayout>

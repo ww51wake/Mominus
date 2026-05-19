@@ -20,6 +20,5 @@ Mominus 是一个追求极致阅读体验的个人博客。我们相信设计应
 
 ## 联系方式
 
-- GitHub: [@yourusername](https://github.com/yourusername)
-- Twitter: [@yourusername](https://twitter.com/yourusername)
-- Email: your.email@example.com
+- 社交账号与邮箱会在站点正式启用时补充。
+- 目前可以通过首页的社交入口或 RSS 订阅关注更新。

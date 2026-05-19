@@ -10,7 +10,7 @@ export async function GET(context) {
     return rss({
         title: siteConfig.title,
         description: siteConfig.description,
-        site: context.site,
+        site: context.site ?? siteConfig.site,
         items: sortedPosts.map((post) => ({
             title: post.data.title,
             pubDate: post.data.date,
