@@ -10,10 +10,11 @@ interface Props {
 }
 
 const { post } = Astro.props;
+const body = post.body ?? '';
 ---
 
 <article class="group">
-  <a href={`/blog/${post.slug}`} class="block">
+  <a href={`/blog/${post.id}`} class="block">
     <div class="relative p-6 -mx-6 rounded-2xl hover:bg-[var(--surface)] hover:shadow-lg hover:-translate-y-1 border border-transparent hover:border-[var(--text-secondary)]/20">
       
       <!-- Hover Indicator (Optional) -->
@@ -33,7 +34,7 @@ const { post } = Astro.props;
         <div class="flex items-center flex-wrap gap-4 text-sm text-[var(--text-secondary)]">
           <Datetime date={post.data.date} />
           <span>·</span>
-          <span>{getReadingTime(post.body)}</span>
+          <span>{getReadingTime(body)}</span>
           {post.data.tags && post.data.tags.length > 0 && (
             <div class="flex gap-2 ml-2">
               {post.data.tags.map(tag => (

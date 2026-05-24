@@ -1,6 +1,6 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
-import { getEntry } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import { siteConfig } from '../config';
 
 const aboutPage = await getEntry('pages', 'about');
@@ -8,7 +8,7 @@ if (!aboutPage) {
   throw new Error('Could not find about page');
 }
 
-const { Content } = await aboutPage.render();
+const { Content } = await render(aboutPage);
 ---
 
 <PageLayout title={`${siteConfig.ui.about} - ${siteConfig.title}`}>

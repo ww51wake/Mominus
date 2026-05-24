@@ -1,4 +1,5 @@
 ---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/ui/PostCard.astro';
 import NoteCard from '../../components/ui/NoteCard.astro';
@@ -6,13 +7,13 @@ import { getCollection } from 'astro:content';
 import { getSortedPosts, getUniqueTags } from '../../utils/post';
 import { siteConfig } from '../../config';
 
-export async function getStaticPaths({ paginate }) {
+export const getStaticPaths = (async ({ paginate }) => {
   const allPosts = await getCollection('blog');
   const sortedPosts = getSortedPosts(allPosts);
   return paginate(sortedPosts, { pageSize: siteConfig.postsPerPage });
-}
+}) satisfies GetStaticPaths;
 
-const { page } = Astro.props;
+const { page } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
 const allNotes = await getCollection('notes');
 const latestNotes = allNotes.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 const featuredTags = getUniqueTags(await getCollection('blog'))

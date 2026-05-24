@@ -18,7 +18,7 @@ export async function getSiteStats() {
   };
 
   const totalWords = publishedPosts.reduce((acc, post) => {
-    return acc + getWordCount(post.body);
+    return acc + getWordCount(post.body ?? '');
   }, 0);
 
   return {

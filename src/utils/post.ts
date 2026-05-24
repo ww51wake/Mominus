@@ -34,7 +34,7 @@ export function getPostsByYear(posts: CollectionEntry<'blog'>[]) {
 export function getUniqueTags(posts: CollectionEntry<'blog'>[]) {
     const sortedPosts = getSortedPosts(posts);
     const allTags = sortedPosts.reduce((acc, post) => {
-        post.data.tags?.forEach(tag => {
+        post.data.tags?.forEach((tag: string) => {
             if (!acc[tag]) acc[tag] = 0;
             acc[tag]++;
         });

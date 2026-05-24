@@ -29,7 +29,7 @@ const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
                   class="text-sm text-[var(--text-secondary)] min-w-[100px]"
                   formatOptions={{ month: '2-digit', day: '2-digit' }}
                 />
-                <a href={`/blog/${post.slug}`} class="hover:text-[var(--accent)] transition-colors">
+                <a href={`/blog/${post.id}`} class="hover:text-[var(--accent)] transition-colors">
                   {post.data.title}
                 </a>
               </li>

@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import Datetime from './Datetime.astro';
 
 interface Props {
@@ -7,10 +7,10 @@ interface Props {
 }
 
 const { note } = Astro.props;
-const { Content } = await note.render();
+const { Content } = await render(note);
 ---
 
-<div class="relative group">
+<div id={note.id} class="relative group">
     <!-- 时间轴圆点 (定位到父容器的线上) -->
     <!-- 父容器 pl-6 (24px), 圆点 w-3 (12px). 中心对齐: 24 + 6 = 30px 偏移 -->
     <div class="absolute -left-[30.5px] top-2 w-3 h-3 rounded-full bg-[var(--surface)] border-2 border-[var(--text-secondary)]/30 group-hover:border-[var(--accent)] group-hover:scale-110 transition-all duration-300 z-10"></div>
