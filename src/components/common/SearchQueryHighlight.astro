@@ -1,0 +1,115 @@
+---
+interface Props {
+  rootSelector?: string;
+}
+
+const { rootSelector = '.searchable-content' } = Astro.props;
+---
+
+<script is:inline define:vars={{ rootSelector }}>
+  const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  const createHighlightFragment = (text, regex) => {
+    const matches = Array.from(text.matchAll(regex));
+    if (matches.length === 0) {
+      return null;
+    }
+
+    const fragment = document.createDocumentFragment();
+    let firstMark = null;
+    let lastIndex = 0;
+
+    matches.forEach((match) => {
+      const start = match.index ?? 0;
+      const end = start + match[0].length;
+
+      if (start > lastIndex) {
+        fragment.appendChild(document.createTextNode(text.slice(lastIndex, start)));
+      }
+
+      const mark = document.createElement('mark');
+      mark.className = 'bg-yellow-200 dark:bg-yellow-900/50 text-inherit rounded-sm px-0.5';
+      mark.textContent = text.slice(start, end);
+      fragment.appendChild(mark);
+
+      if (!firstMark) {
+        firstMark = mark;
+      }
+
+      lastIndex = end;
+    });
+
+    if (lastIndex < text.length) {
+      fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
+    }
+
+    return { fragment, firstMark };
+  };
+
+  function initSearchQueryHighlight() {
+    const query = new URLSearchParams(window.location.search).get('q')?.trim();
+    if (!query) return;
+
+    const regex = new RegExp(escapeRegex(query), 'gi');
+    const roots = document.querySelectorAll(rootSelector);
+    const skipAutoScroll = window.location.hash.length > 1;
+    let firstMatch = null;
+
+    roots.forEach((root) => {
+      if (!(root instanceof HTMLElement) || root.dataset.searchHighlightQuery === query) {
+        return;
+      }
+
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node = walker.nextNode();
+
+      while (node) {
+        if (node instanceof Text) {
+          const parent = node.parentElement;
+          if (
+            parent &&
+            !parent.closest('script, style, mark, button, input, textarea, svg')
+          ) {
+            nodes.push(node);
+          }
+        }
+
+        node = walker.nextNode();
+      }
+
+      nodes.forEach((textNode) => {
+        const text = textNode.textContent;
+        if (!text) return;
+
+        const highlighted = createHighlightFragment(text, regex);
+        if (!highlighted) return;
+
+        const parent = textNode.parentNode;
+        if (!parent) return;
+
+        parent.replaceChild(highlighted.fragment, textNode);
+
+        if (!firstMatch && highlighted.firstMark instanceof HTMLElement) {
+          firstMatch = highlighted.firstMark;
+        }
+      });
+
+      root.dataset.searchHighlightQuery = query;
+    });
+
+    if (firstMatch instanceof HTMLElement && !skipAutoScroll) {
+      window.setTimeout(() => {
+        firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSearchQueryHighlight, { once: true });
+  } else {
+    initSearchQueryHighlight();
+  }
+
+  document.addEventListener('astro:page-load', initSearchQueryHighlight);
+</script>

@@ -58,3 +58,18 @@ export interface SiteConfig {
         message: string;
     };
 }
+
+/**
+ * 搜索文档类型
+ */
+export type SearchDocumentKind = 'post' | 'note' | 'page';
+
+export interface SearchDocument {
+    id: string;
+    title: string;
+    description: string;
+    body: string;
+    url: string;
+    kind: SearchDocumentKind;
+    tags: string[];
+}

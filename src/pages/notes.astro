@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NoteCard from '../components/ui/NoteCard.astro';
+import SearchQueryHighlight from '../components/common/SearchQueryHighlight.astro';
 import { getCollection } from 'astro:content';
 import { siteConfig } from '../config';
 
@@ -17,7 +18,7 @@ const notes = (await getCollection('notes'))
       </p>
 
       {notes.length > 0 ? (
-        <div class="relative border-l border-[var(--text-secondary)]/20 ml-2 space-y-8 pl-6">
+        <div class="searchable-notes relative border-l border-[var(--text-secondary)]/20 ml-2 space-y-8 pl-6">
           {notes.map((note) => (
             <NoteCard note={note} />
           ))}
@@ -28,3 +29,5 @@ const notes = (await getCollection('notes'))
     </div>
   </main>
 </BaseLayout>
+
+<SearchQueryHighlight rootSelector=".searchable-notes" />

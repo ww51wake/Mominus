@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import SearchQueryHighlight from '../components/common/SearchQueryHighlight.astro';
 
 interface Props {
   title: string;
@@ -11,10 +12,12 @@ const { title, description } = Astro.props;
 
 <BaseLayout title={title} description={description}>
   <main class="container-custom py-16">
-    <article class="max-w-3xl mx-auto prose prose-lg dark:prose-invert">
+    <article class="searchable-content max-w-3xl mx-auto prose prose-lg dark:prose-invert">
       <slot />
     </article>
   </main>
 </BaseLayout>
+
+<SearchQueryHighlight rootSelector=".searchable-content" />
 
 <!-- 样式由 global.css 统一管理 -->

@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import type { SearchDocument } from '../types';
 import { getSortedPosts } from '../utils/post';
 
 function stripMarkdown(content: string) {
@@ -30,16 +31,64 @@ function stripMarkdown(content: string) {
     .trim();
 }
 
+function formatDate(date: Date) {
+  return new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
+}
+
+function createExcerptTitle(content: string, maxLength = 48) {
+  if (!content) return '未命名内容';
+  const normalized = content.replace(/\s+/g, ' ').trim();
+
+  if (normalized.length <= maxLength) {
+    return normalized;
+  }
+
+  return `${normalized.slice(0, maxLength).trimEnd()}...`;
+}
+
 export async function GET() {
   const posts = getSortedPosts(await getCollection('blog'));
-  
-  const searchIndex = posts.map((post) => ({
-    title: post.data.title,
-    description: post.data.description ?? '',
-    tags: post.data.tags,
-    slug: post.slug,
-    body: stripMarkdown(post.body), // Clean markdown content
-  }));
+  const notes = (await getCollection('notes'))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const pages = await getCollection('pages');
+
+  const searchIndex: SearchDocument[] = [
+    ...posts.map((post) => ({
+      id: `post:${post.id}`,
+      title: post.data.title,
+      description: post.data.description ?? '',
+      tags: post.data.tags,
+      body: stripMarkdown(post.body ?? ''),
+      url: `/blog/${post.id}`,
+      kind: 'post' as const,
+    })),
+    ...notes.map((note) => {
+      const body = stripMarkdown(note.body ?? '');
+
+      return {
+        id: `note:${note.id}`,
+        title: createExcerptTitle(body),
+        description: formatDate(note.data.date),
+        tags: [],
+        body,
+        url: `/notes#${note.id}`,
+        kind: 'note' as const,
+      };
+    }),
+    ...pages.map((page) => ({
+      id: `page:${page.id}`,
+      title: page.data.title,
+      description: page.data.description ?? '',
+      tags: [],
+      body: stripMarkdown(page.body ?? ''),
+      url: page.id === 'about' ? '/about' : `/${page.id}`,
+      kind: 'page' as const,
+    })),
+  ];
 
   return new Response(JSON.stringify(searchIndex), {
     headers: {

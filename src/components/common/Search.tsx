@@ -1,25 +1,35 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import Fuse from 'fuse.js';
+import Fuse, { type FuseResult, type FuseResultMatch } from 'fuse.js';
 import { Search as SearchIcon, X, Loader2 } from 'lucide-react';
+import type { SearchDocument, SearchDocumentKind } from '../../types';
 
-type SearchResult = {
-  item: {
-    title: string;
-    description: string;
-    tags: string[];
-    slug: string;
-    body: string;
-  };
-  matches?: readonly any[];
+let hasSearchController = false;
+let openSearchModal: null | (() => void) = null;
+
+type SearchResult = FuseResult<SearchDocument>;
+
+const SEARCH_KIND_LABEL: Record<SearchDocumentKind, string> = {
+  post: '文章',
+  note: '笔记',
+  page: '页面',
 };
+
+function withSearchQuery(url: string, query: string) {
+  const [base, hash = ''] = url.split('#');
+  const separator = base.includes('?') ? '&' : '?';
+  const suffix = hash ? `#${hash}` : '';
+
+  return `${base}${separator}q=${encodeURIComponent(query)}${suffix}`;
+}
 
 export default function Search() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isController, setIsController] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [index, setIndex] = useState<any[]>([]);
+  const [index, setIndex] = useState<SearchDocument[]>([]);
   const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -28,14 +38,43 @@ export default function Search() {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (hasSearchController) {
+      return;
+    }
+
+    hasSearchController = true;
+    setIsController(true);
+
+    return () => {
+      hasSearchController = false;
+      openSearchModal = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isController) {
+      return;
+    }
+
+    const handleOpen = () => setIsOpen(true);
+    openSearchModal = handleOpen;
+
+    return () => {
+      if (openSearchModal === handleOpen) {
+        openSearchModal = null;
+      }
+    };
+  }, [isController]);
+
   // Load index on first open
   useEffect(() => {
-    if (isOpen && index.length === 0) {
+    if (isController && isOpen && index.length === 0) {
       setIsLoading(true);
       fetch('/search-index.json')
         .then((res) => res.json())
         .then((data) => {
-          setIndex(data);
+          setIndex(data as SearchDocument[]);
           setIsLoading(false);
         })
         .catch((err) => {
@@ -43,14 +82,14 @@ export default function Search() {
           setIsLoading(false);
         });
     }
-  }, [isOpen]);
+  }, [isController, isOpen, index.length]);
 
   // Focus input when open
   useEffect(() => {
-    if (isOpen && inputRef.current) {
+    if (isController && isOpen && inputRef.current) {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
-  }, [isOpen]);
+  }, [isController, isOpen]);
 
   // Handle search
   useEffect(() => {
@@ -73,11 +112,15 @@ export default function Search() {
     });
 
     const searchResults = fuse.search(query);
-    setResults(searchResults as SearchResult[]);
+    setResults(searchResults);
   }, [query, index]);
 
   // Close on Escape or click outside
   useEffect(() => {
+    if (!isController) {
+      return;
+    }
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsOpen(false);
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -99,13 +142,13 @@ export default function Search() {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isOpen]);
+  }, [isController, isOpen]);
 
   // Highlight helper
-  const HighlightedText = ({ text, matches, type }: { text: string, matches?: readonly any[], type: string }) => {
+  const HighlightedText = ({ text, matches, type }: { text: string, matches?: readonly FuseResultMatch[], type: string }) => {
     if (!matches) return <>{text}</>;
 
-    const match = matches.find((m: any) => m.key === type);
+    const match = matches.find((m) => m.key === type);
     if (!match) return <>{text}</>;
 
     const indices = match.indices;
@@ -155,7 +198,7 @@ export default function Search() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜索文章标题、描述或标签..."
+              placeholder="搜索文章、笔记或页面..."
               className="flex-1 bg-transparent border-none outline-none text-lg text-gray-900 dark:text-gray-100 placeholder-gray-400"
             />
             {isLoading ? (
@@ -184,15 +227,15 @@ export default function Search() {
                   <div className="flex justify-center mb-3">
                     <SearchIcon className="w-12 h-12 opacity-20" />
                   </div>
-                  <p>输入关键词开始搜索</p>
+                  <p>输入关键词开始搜索文章、笔记和页面</p>
               </div>
           )}
 
           <div className="space-y-1">
             {results.map((result, idx) => (
               <a
-                key={result.item.slug}
-                href={`/blog/${result.item.slug}?q=${encodeURIComponent(query)}`}
+                key={result.item.id}
+                href={withSearchQuery(result.item.url, query)}
                 className={`block py-5 border-b border-gray-100 dark:border-gray-800 last:border-0 group ${idx === 0 ? 'pt-2' : ''}`}
                 onClick={() => setIsOpen(false)}
               >
@@ -201,7 +244,10 @@ export default function Search() {
                 </h3>
                 
                 <div className="flex items-center gap-2 flex-wrap mb-2">
-                    {result.item.tags.map(tag => (
+                    <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-200">
+                        {SEARCH_KIND_LABEL[result.item.kind]}
+                    </span>
+                    {result.item.tags.map((tag: string) => (
                         <span key={tag} className="px-2.5 py-0.5 text-xs font-medium bg-brand text-white rounded-full flex items-center gap-1">
                             <span className="opacity-70">#</span>
                             {tag}
@@ -210,7 +256,7 @@ export default function Search() {
                 </div>
 
                 {/* Show body snippet or description */}
-                {result.matches?.some(m => m.key === 'body') ? (
+                {result.matches?.some((m: FuseResultMatch) => m.key === 'body') ? (
                      <HighlightedText text={result.item.body} matches={result.matches} type="body" />
                 ) : (
                      <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
@@ -233,15 +279,21 @@ export default function Search() {
   return (
     <>
       <button
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          if (isController) {
+            setIsOpen(true);
+            return;
+          }
+
+          openSearchModal?.();
+        }}
         className="p-2 text-gray-600 hover:text-[var(--accent)] transition-colors rounded-full hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10"
         aria-label="Search"
       >
         <SearchIcon className="w-5 h-5" />
       </button>
 
-      {isOpen && mounted && createPortal(modalContent, document.body)}
+      {isController && isOpen && mounted && createPortal(modalContent, document.body)}
     </>
   );
 }
-
