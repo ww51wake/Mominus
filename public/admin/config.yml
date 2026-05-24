@@ -9,16 +9,42 @@ media_folder: "public/images/uploads" # 图片上传路径
 public_folder: "/images/uploads" # 图片公开访问路径
 
 collections:
-  - name: "blog" # 用于路由，必须唯一
-    label: "博客文章" # 在 CMS 界面中显示的名称
-    folder: "src/content/blog" # 存储文章的文件夹
-    create: true # 允许创建新文章
-    slug: "{{slug}}" # 文件名格式
-    fields: # 每篇文章的字段
+  # Decap CMS 当前统一写入 Markdown 文件。
+  # 现有 MDX 示例仍可保留，但包含自定义组件的内容建议直接在仓库中维护。
+  - name: "blog"
+    label: "博客文章"
+    folder: "src/content/blog"
+    create: true
+    format: "frontmatter"
+    slug: "{{slug}}"
+    fields:
       - { label: "标题", name: "title", widget: "string" }
       - { label: "描述", name: "description", widget: "text", required: false }
       - { label: "发布日期", name: "date", widget: "datetime" }
+      - { label: "更新日期", name: "updatedDate", widget: "datetime", required: false }
+      - { label: "作者", name: "author", widget: "string", required: false, default: "Mominus" }
       - { label: "标签", name: "tags", widget: "list", default: [] }
       - { label: "草稿", name: "draft", widget: "boolean", default: false }
+      - { label: "置顶", name: "pinned", widget: "boolean", default: false }
       - { label: "封面图", name: "cover", widget: "image", required: false }
       - { label: "正文", name: "body", widget: "markdown" }
+  - name: "notes"
+    label: "笔记"
+    folder: "src/content/notes"
+    create: true
+    extension: "md"
+    format: "frontmatter"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "日期", name: "date", widget: "datetime" }
+      - { label: "内容", name: "body", widget: "markdown" }
+  - name: "pages"
+    label: "页面"
+    files:
+      - label: "关于页"
+        name: "about"
+        file: "src/content/pages/about.md"
+        fields:
+          - { label: "标题", name: "title", widget: "string" }
+          - { label: "描述", name: "description", widget: "text", required: false }
+          - { label: "正文", name: "body", widget: "markdown" }
