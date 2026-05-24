@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -16,8 +16,53 @@ import {
 import rehypeCodeTitle from './src/utils/rehype-code-title.mjs';
 import { transformerCodeTitle } from './src/utils/shiki-transformer-title.mjs';
 
+/** @param {string} value */
 const ensureTrailingSlash = (value) => value.endsWith('/') ? value : `${value}/`;
-const site = ensureTrailingSlash(process.env.SITE_URL?.trim() || 'https://example.com/');
+const PLACEHOLDER_HOSTS = new Set(['example.com', 'your-domain.com']);
+const SITE_ENV_KEYS = [
+    'SITE_URL',
+    'URL',
+    'DEPLOY_PRIME_URL',
+    'CF_PAGES_URL',
+    'VERCEL_PROJECT_PRODUCTION_URL',
+    'VERCEL_URL',
+];
+
+/** @param {string | undefined} value */
+const normalizeSiteUrl = (value) => {
+    if (!value) return undefined;
+
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+
+    const candidate = /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed)
+        ? trimmed
+        : `https://${trimmed.replace(/^\/\//, '')}`;
+
+    try {
+        const url = new URL(ensureTrailingSlash(candidate));
+
+        if (PLACEHOLDER_HOSTS.has(url.hostname.toLowerCase())) {
+            return undefined;
+        }
+
+        return url.toString();
+    } catch {
+        return undefined;
+    }
+};
+
+const site = SITE_ENV_KEYS
+    .map((key) => normalizeSiteUrl(process.env[key]))
+    .find(Boolean);
+const isBuildCommand = process.argv.includes('build');
+
+if (!site && isBuildCommand) {
+    console.warn(
+        '[mominus] Missing site URL. Set SITE_URL (preferred) or a platform URL variable to enable sitemap, canonical URLs, and absolute RSS/OG links.'
+    );
+}
+/** @param {string} page */
 const shouldIncludeInSitemap = (page) => {
     const pathname = new URL(page).pathname;
 
@@ -30,15 +75,17 @@ const shouldIncludeInSitemap = (page) => {
 
 // https://astro.build/config
 export default defineConfig({
-    site,
+    ...(site ? { site } : {}),
     integrations: [
-        tailwind(),
         react(),
         mdx(),
-        sitemap({
+        ...(site ? [sitemap({
             filter: shouldIncludeInSitemap,
-        })
+        })] : [])
     ],
+    vite: {
+        plugins: [tailwindcss()],
+    },
     markdown: {
         // Rehype 插件 - 在 HTML 生成后运行（更可靠）
         rehypePlugins: [

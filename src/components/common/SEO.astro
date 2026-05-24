@@ -24,18 +24,7 @@ const {
   canonicalURL,
 } = Astro.props;
 
-const PLACEHOLDER_HOSTS = new Set(['example.com', 'your-domain.com']);
-
-const getConfiguredSite = () => {
-  if (!Astro.site) return undefined;
-
-  const hostname = Astro.site.hostname.toLowerCase();
-  if (PLACEHOLDER_HOSTS.has(hostname)) return undefined;
-
-  return Astro.site;
-};
-
-const configuredSite = getConfiguredSite();
+const configuredSite = Astro.site ?? (siteConfig.site ? new URL(siteConfig.site) : undefined);
 const siteURL = configuredSite?.origin;
 
 const toAbsoluteUrl = (value?: string) => {
@@ -154,8 +143,8 @@ const schemaOrgArticle = article
 {siteConfig.twitter && <meta name="twitter:creator" content={siteConfig.twitter} />}
 
 <!-- Schema.org JSON-LD -->
-<script type="application/ld+json" set:html={JSON.stringify(schemaOrgWebPage)} />
-{article && <script type="application/ld+json" set:html={JSON.stringify(schemaOrgArticle)} />}
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schemaOrgWebPage)} />
+{article && <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaOrgArticle)} />}
 
 <!-- Additional SEO -->
 <meta name="author" content={article?.author || siteConfig.author} />

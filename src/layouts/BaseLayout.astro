@@ -2,6 +2,7 @@
 import Head from '../components/common/Head.astro';
 import Header from '../components/common/Header.astro';
 import Footer from '../components/common/Footer.astro';
+import { siteConfig } from '../config';
 
 interface Props {
   title: string;
@@ -16,7 +17,7 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description = 'Mominus - 捕捉灵感的瞬间', image, article, noindex } = Astro.props;
+const { title, description = siteConfig.description, image, article, noindex } = Astro.props;
 ---
 
 <!DOCTYPE html>

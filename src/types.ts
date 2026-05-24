@@ -39,7 +39,7 @@ export interface SiteConfig {
     /** 作者名称 */
     author: string;
     /** 站点 URL（必须以 / 结尾） */
-    site: string;
+    site?: string;
     /** Twitter 用户名（可选） */
     twitter?: string;
     /** 联系邮箱（可选） */
