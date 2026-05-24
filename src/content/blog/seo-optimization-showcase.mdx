@@ -11,22 +11,15 @@ draft: false
 
 ## 1. 自动生成 Sitemap
 
-Mominus 集成了 `@astrojs/sitemap`，在构建时会自动生成标准的 `sitemap-index.xml` 和 `sitemap-0.xml`。这就像是给搜索引擎（如 Google, Bing）提供了一张站点地图，告诉它们你的网站有哪些页面需要索引。
+Mominus 集成了 `@astrojs/sitemap`。当构建时能够解析出站点 URL（推荐显式提供 `SITE_URL`）时，会自动生成标准的 `sitemap-index.xml` 和 `sitemap-0.xml`。这就像是给搜索引擎（如 Google, Bing）提供了一张站点地图，告诉它们你的网站有哪些页面需要索引。
 
-你可以在 `astro.config.mjs` 中看到相关配置：
+当前推荐的配置方式是通过环境变量提供站点地址：
 
-```javascript
-import sitemap from '@astrojs/sitemap';
-
-export default defineConfig({
-  site: 'https://your-domain.com', // 记得替换为你自己的域名
-  integrations: [
-    // ...
-    sitemap()
-  ],
-  // ...
-});
+```bash
+SITE_URL=https://your-domain.com
 ```
+
+如果没有设置 `SITE_URL`，站点仍然可以构建，但 sitemap 不会生成，RSS 和 canonical 也会退回相对链接模式。
 
 ## 2. 强大的 SEO 组件系统
 
@@ -169,61 +162,40 @@ SEO 的另一个重要因素是页面加载速度。得益于 Astro 的 **Island
 
 ### 步骤 1：配置站点 URL（重要！）
 
-SEO 功能需要知道你的真实域名才能生成正确的 URL。你需要在 **两个地方** 配置站点地址：
+SEO 功能需要知道你的真实域名才能生成正确的 URL。当前推荐通过环境变量配置，而不是手动修改源码：
 
-#### 1.1 配置 Astro 框架级别的 site
+```bash
+cp .env.example .env.local
+```
 
-打开 `astro.config.mjs`，修改 `site` 字段：
+然后编辑 `.env.local`：
 
-```javascript
-export default defineConfig({
-  site: 'https://your-domain.com', // ⚠️ 替换为你的真实域名
-  integrations: [
-    // ...
-    sitemap()  // sitemap 会使用这个 URL
-  ],
-});
+```bash
+SITE_URL=https://your-domain.com
+SITE_TITLE=Mominus
+SITE_DESCRIPTION=捕捉灵感的瞬间，照亮思想的深度。
+SITE_AUTHOR=Your Name
+TWITTER_HANDLE=@your_twitter
+CONTACT_EMAIL=your@email.com
 ```
 
 **这个配置的作用**：
-- `Astro.site` 全局变量会读取这个值
-- Sitemap 生成会使用这个域名
-- SEO 组件中的 `Astro.site?.origin` 会获取这个值
-
-#### 1.2 配置应用级别的 site
-
-打开 `src/config.ts`，确保与 `astro.config.mjs` 中的域名**保持一致**：
-
-```typescript
-export const siteConfig = {
-  title: 'Mominus',
-  description: '捕捉灵感的瞬间，照亮思想的深度。',
-  author: 'Mominus',
-  site: 'https://your-domain.com', // ⚠️ 与 astro.config.mjs 保持一致
-  twitter: '@your_twitter',  // 可选：你的 Twitter 账号
-  email: 'your@email.com',   // 可选：联系邮箱
-  // ...
-};
-```
-
-**这个配置的作用**：
-- RSS Feed 生成
-- 页面 Footer 等 UI 组件显示
+- `SITE_URL` 用于 sitemap、canonical、绝对 RSS 链接和 OG URL
+- 其余元数据会注入 SEO 组件、页脚与站点基础信息
 
 #### ⚠️ 关于本地开发
 
-你可能注意到 `SEO.astro` 中有这样的代码：
+本地不配置 `SITE_URL` 也可以开发和预览，只是：
 
-```typescript
-const siteURL = Astro.site?.origin || 'http://localhost:4321';
-```
+- sitemap 不会生成
+- RSS 会退回相对链接
+- SEO 里的绝对 URL 会降级
 
-这里的 `'http://localhost:4321'` **只是一个 fallback（备用值）**。当你正确配置了 `astro.config.mjs` 后，它永远不会被使用。这个 fallback 只是为了防止配置缺失时程序崩溃。
+所以：
 
-**总结**：
-- ✅ **生产环境**：修改 `astro.config.mjs` 中的 `site`
-- ✅ **保持一致**：确保 `astro.config.mjs` 和 `src/config.ts` 中的域名相同
-- ❌ **不要修改**：不需要手动修改 `SEO.astro` 中的 fallback 值
+- ✅ **生产环境**：设置 `SITE_URL`
+- ✅ **推荐方式**：使用 `.env.local` 或平台环境变量
+- ❌ **不要再手动维护两份 site 配置**
 
 ### 步骤 2：验证 OG 图片生成
 
@@ -289,4 +261,3 @@ Mominus 的设计初衷就是让博主专注于写作，而将 SEO 这种繁琐�
 
 **延伸阅读**：
 - 📄 完整文档：`docs/SEO.md`
-- 📄 功能总结：`SEO-FEATURES-SUMMARY.md`

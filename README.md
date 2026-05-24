@@ -8,428 +8,232 @@
 
 *A minimal, elegant, and high-performance Astro blog theme.*
 
-[![Astro](https://img.shields.io/badge/Astro-5.15-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build)
+[![Version](https://img.shields.io/badge/version-1.0.4-orange?style=for-the-badge)](./package.json)
+[![Astro](https://img.shields.io/badge/Astro-6.x-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-
-[演示 Demo](https://your-demo-site.com) · [文档 Docs](#-文档) · [快速开始](#-快速开始) · [反馈 Issues](https://github.com/yourusername/mominus/issues)
 
 </div>
 
 ---
 
-## 📖 目录
+## 概览
 
-- [特性](#-特性)
-- [快速开始](#-快速开始)
-- [项目结构](#-项目结构)
-- [配置](#️-配置)
-- [内容创作](#-内容创作)
-- [定制](#-定制)
-- [文档](#-文档)
-- [技术栈](#️-技术栈)
-- [部署](#-部署)
-- [贡献](#-贡献)
-- [许可证](#-许可证)
+Mominus 是一个基于 Astro 6 的静态博客主题，面向中文内容写作，内置：
 
----
+- 文章、标签、归档、分页、笔记、About 页面
+- RSS、Sitemap、OG 图片、Schema.org、Canonical SEO
+- 代码高亮增强、目录、主题切换、图片灯箱、回顶按钮
+- Fuse.js 搜索，覆盖博客文章、笔记和页面
+- Decap CMS，覆盖博客、笔记和 About 页面
 
-## ✨ 特性
-
-### 🎨 设计与体验
-| 特性 | 描述 |
-|------|------|
-| **极简设计** | 专注内容，无干扰的阅读排版 |
-| **暗黑模式** | 系统偏好自动切换，无闪烁（FOUC-free） |
-| **响应式布局** | 桌面、平板、手机完美适配 |
-| **移动端菜单** | 汉堡菜单，流畅的展开/收起动画 |
-
-
-### ⚡ 性能与优化
-| 特性 | 描述 |
-|------|------|
-| **极致性能** | Astro 静态生成，Lighthouse 接近满分 |
-| **图片优化** | Sharp 处理，自动 WebP 转换，防止 CLS |
-| **渐进增强** | JavaScript 可选，核心功能纯 HTML/CSS |
-| **预加载** | 链接悬停时预加载，提升导航速度 |
-
-### 💡 功能亮点
-| 特性 | 描述 |
-|------|------|
-| **全站搜索** | Fuse.js 模糊搜索，关键词高亮，`Cmd/Ctrl + K` 快捷键 |
-| **代码高亮** | Shiki 双主题，支持文件名、Diff、行高亮 → [详细文档](./CODE_HIGHLIGHTING.md) |
-| **动态 OG 图片** | Satori 自动生成社交分享图，完美支持中文 |
-| **图片灯箱** | medium-zoom 驱动，点击图片全屏查看 |
-| **智能目录** | 自动生成 TOC，滚动时高亮当前章节 |
-| **标签系统** | 完整的标签归档、计数和导航 |
-| **文章归档** | 按年份分组的时间线归档 |
-| **RSS 订阅** | 自动生成 RSS 2.0 Feed |
-| **Sitemap** | 构建时自动生成站点地图 |
-| **Decap CMS** | 可选的可视化内容管理界面 |
-
-### 🔍 SEO 优化
-| 特性 | 描述 |
-|------|------|
-| **Open Graph** | 完整的社交分享元数据 |
-| **Twitter Cards** | Summary Large Image 大图卡片 |
-| **Schema.org** | Article 结构化数据，提升搜索展示 |
-| **Canonical URL** | 规范链接，避免重复内容 |
-| **Meta 标签** | 完整的 title、description、keywords |
-
-## 📁 项目结构
-
-```
-Mominus/
-├── public/                 # 静态资源
-│   ├── fonts/             # OG 图片生成字体
-│   │   ├── NotoSansSC-Bold.ttf
-│   │   └── NotoSansSC-Regular.ttf
-│   ├── banner.png         # 网站横幅
-│   ├── favicon.svg        # 网站图标
-│   └── logo.svg           # Logo
-├── src/
-│   ├── assets/            # 优化资源（图片等）
-│   ├── components/        # UI 组件
-│   │   ├── common/        # 通用组件
-│   │   │   ├── Header.astro    # 响应式导航（含移动端菜单）
-│   │   │   ├── Footer.astro
-│   │   │   ├── Head.astro
-│   │   │   ├── Search.tsx      # 全站搜索组件 ⭐
-│   │   │   ├── SEO.astro       # SEO 组件 ⭐
-│   │   │   ├── Lightbox.astro  # 图片灯箱 ⭐
-│   │   │   └── ThemeToggle.astro
-│   │   └── ui/            # UI 组件
-│   │       ├── CodeBlock.astro # 代码块增强 ⭐
-│   │       ├── PostCard.astro
-│   │       ├── Tag.astro
-│   │       ├── Datetime.astro
-│   │       ├── TableOfContents.astro
-│   │       └── ProseImg.astro
-│   ├── content/           # 内容集合
-│   │   ├── blog/          # 博客文章（MD/MDX）
-│   │   └── pages/         # 页面（关于等）
-│   ├── layouts/           # 布局模板
-│   ├── pages/             # 路由页面
-│   │   ├── og/
-│   │   │   └── [...slug].png.ts  # OG 图片生成 API ⭐
-│   │   ├── search-index.json.ts   # 搜索索引生成 ⭐
-│   │   └── ...
-│   ├── styles/            # 全局样式
-│   │   ├── global.css     # 全局样式
-│   │   └── codeblock.css  # 代码块样式
-│   ├── utils/             # 工具函数
-│   │   ├── code-block/    # 代码块工具模块 ⭐
-│   │   ├── shiki-transformer-title.mjs
-│   │   ├── rehype-code-title.mjs
-│   │   └── post.ts
-│   ├── types.ts           # 类型定义
-│   └── config.ts          # 站点配置
-├── docs/                  # 文档
-│   └── SEO.md            # SEO 功能详细文档 ⭐
-├── astro.config.mjs       # Astro 配置
-├── tailwind.config.mjs    # Tailwind 配置
-└── package.json
-```
-
-> ⭐ 标记为新增功能相关文件
-
-## 🚀 快速开始
+## 快速开始
 
 ### 环境要求
 
-- **Node.js** 18.x 或更高版本
-- **包管理器** npm / pnpm / yarn
+- Node.js 18+
+- npm / pnpm / yarn
 
 ### 安装
 
 ```bash
-# 克隆项目
-git clone https://github.com/yourusername/mominus.git
+git clone <your-repo-url>
 cd mominus
-
-# 安装依赖
 npm install
-
-# 启动开发服务器
+cp .env.example .env.local
 npm run dev
 ```
 
-访问 http://localhost:4321 查看效果。
+访问 `http://localhost:4321`。
 
 ### 常用命令
 
-| 命令 | 描述 |
+| 命令 | 说明 |
 |------|------|
 | `npm run dev` | 启动开发服务器 |
-| `npm run build` | 构建生产版本 |
-| `npm run preview` | 预览构建结果 |
+| `npm run build` | 构建静态站点 |
+| `npm run preview` | 预览构建产物 |
+| `npm run check` | 运行 Astro 类型与模板检查 |
+| `npm run typecheck` | 运行 TypeScript 检查 |
 
----
+## 配置约束
 
-## ⚙️ 配置
+### 推荐方式
 
-### 站点配置
+站点元数据通过环境变量驱动，优先使用 `.env.local`、部署平台环境变量或 CI secrets。
 
-编辑 `src/config.ts`：
-
-```typescript
-import type { SiteConfig } from './types';
-
-export const siteConfig: SiteConfig = {
-    // 基本信息
-    title: 'Mominus',
-    description: '捕捉灵感的瞬间，照亮思想的深度。',
-    author: 'Your Name',
-    site: 'https://your-domain.com/',    // ❗ 部署前必须修改
-    
-    // 社交信息（可选）
-    twitter: '@your_twitter',
-    email: 'your@email.com',
-    
-    // 导航链接
-    navLinks: [
-        { href: '/', label: '首页' },
-        { href: '/archived', label: '归档' },
-        { href: '/tags', label: '标签' },
-        { href: '/about', label: '关于' },
-    ],
-    
-    // 社交链接
-    socialLinks: [
-        { href: 'https://github.com/your-username', label: 'GitHub' },
-        { href: 'https://twitter.com/your-username', label: 'Twitter' },
-        { href: '/rss.xml', label: 'RSS' },
-    ],
-    
-    // UI 文本（支持国际化）
-    ui: {
-        recentPosts: '最新文章',
-        archive: '文章归档',
-        tags: '标签',
-        about: '关于我',
-        viewAll: '查看所有文章 →',
-        pageNotFound: '页面未找到',
-        backToHome: '返回首页',
-    },
-    
-    postsPerPage: 5,
-};
-```
-
-### Astro 配置
-
-编辑 `astro.config.mjs`：
-
-```javascript
-export default defineConfig({
-    site: 'https://your-domain.com/',    // 与 config.ts 保持一致
-    markdown: {
-        shikiConfig: {
-            themes: {
-                light: 'github-light',       // 亮色主题
-                dark: 'github-dark-dimmed',  // 暗色主题
-            },
-            wrap: true,
-        }
-    },
-});
-```
-
-> 💡 **提示**：`site` 配置必须与 `src/config.ts` 中的 `site` 保持一致，用于生成 RSS、Sitemap 和 OG 图片。
-
-### 主题颜色
-
-编辑 `src/styles/global.css`：
-
-```css
-:root {
-    --accent: #EA580C;      /* 主题强调色 */
-    --background: #FAFAFA;  /* 背景色 */
-    --surface: #FFFFFF;     /* 表面色 */
-}
-
-.dark {
-    --accent: #F97316;
-    --background: #121212;
-    --surface: #1E1E1E;
-}
-```
-
----
-
-## 📝 内容创作
-
-### 创建文章
-
-在 `src/content/blog/` 目录下创建 `.md` 或 `.mdx` 文件：
-
-```markdown
----
-title: '文章标题'
-description: '文章描述（用于 SEO）'
-date: 2025-01-01
-tags: ['标签1', '标签2']
-cover: '../../assets/images/cover.jpg'  # 可选
-draft: false                            # 草稿模式
----
-
-文章正文内容...
-```
-
-### Frontmatter 字段
-
-| 字段 | 必填 | 说明 |
-|------|------|------|
-| `title` | ✅ | 文章标题 |
-| `description` | - | SEO 描述 |
-| `date` | ✅ | 发布日期 |
-| `tags` | - | 标签数组 |
-| `cover` | - | 封面图片 |
-| `draft` | - | 草稿模式（默认 false）|
-
-### 关于页面
-
-编辑 `src/content/pages/about.md` 修改关于页面内容。
-
-### 示例文章
-
-项目包含多个示例文章，展示各种功能：
-
-| 文章 | 内容 |
-|------|------|
-| `welcome.mdx` | 欢迎页面 |
-| `code-highlighting-showcase.mdx` | 代码高亮功能演示 |
-| `seo-optimization-showcase.mdx` | SEO 功能演示 |
-| `markdown-showcase.mdx` | Markdown 语法演示 |
-| `dark-mode-implementation.mdx` | 暗黑模式实现 |
-| `design-philosophy.mdx` | 设计理念 |
-
-> 💡 **提示**：可以删除示例文章，只保留作为参考的内容。
-
----
-
-## 🎨 定制
-
-### Decap CMS（可选）
-
-集成 [Decap CMS](https://decapcms.org/) 可视化内容管理：
+复制模板：
 
 ```bash
-# 本地开发
-npm run dev
-npx decap-server  # 另一个终端
-# 访问 http://localhost:4321/admin/
+cp .env.example .env.local
 ```
+
+核心变量：
+
+| 变量 | 说明 |
+|------|------|
+| `SITE_URL` | 生产环境推荐必填，用于 sitemap、canonical、绝对 RSS/OG URL |
+| `SITE_TITLE` | 站点标题 |
+| `SITE_DESCRIPTION` | 站点描述 |
+| `SITE_AUTHOR` | 作者名 |
+| `GITHUB_URL` | GitHub 链接，可选 |
+| `TWITTER_HANDLE` | Twitter/X 用户名，可选 |
+| `CONTACT_EMAIL` | 联系邮箱，可选 |
+
+### 约束说明
+
+- 未设置 `SITE_URL` 时，项目仍可构建。
+- 但 `sitemap` 不会生成，SEO 组件也只能输出相对 URL。
+- `RSS` 会退回相对链接版本，适合本地预览，不适合作为正式生产订阅源。
+- 构建时会输出警告，提醒补齐 `SITE_URL`。
+
+## 内容模型
+
+### 博客文章
+
+位置：`src/content/blog/`
+
+支持 `.md` 和 `.mdx`。
+
+```md
+---
+title: "文章标题"
+description: "文章摘要"
+date: 2026-01-01
+updatedDate: 2026-01-02
+tags: ["Astro", "博客"]
+author: "Your Name"
+draft: false
+pinned: false
+cover: "../../assets/images/cover.png"
+---
+```
+
+### 笔记
+
+位置：`src/content/notes/`
+
+```md
+---
+date: 2026-01-01T08:30:00Z
+---
+
+这是一条简短笔记。
+```
+
+### 页面
+
+当前内置页面内容位于 `src/content/pages/about.md`，对应路由 `/about`。
+
+## 搜索范围
+
+搜索索引由 `src/pages/search-index.json.ts` 生成，当前覆盖：
+
+- 博客文章：`/blog/*`
+- 笔记：`/notes#<note-id>`
+- 页面：当前内置 `about`
+
+搜索结果会保留 `q` 参数，落地页会高亮命中关键词。
+
+## Decap CMS
 
 配置文件：`public/admin/config.yml`
 
-### 添加新页面
+当前 CMS 覆盖：
 
-在 `src/pages/` 创建 `.astro` 文件：
+- `blog`：博客文章
+- `notes`：笔记
+- `pages/about`：关于页
 
-```astro
----
-import BaseLayout from '../layouts/BaseLayout.astro';
----
+注意事项：
 
-<BaseLayout title="新页面">
-    <h1>这是新页面</h1>
-</BaseLayout>
+- CMS 当前统一写入 Markdown 文件。
+- 现有 MDX 示例文章可以继续保留。
+- 如果文章依赖 MDX 组件或复杂 JSX，建议直接在仓库里编辑，而不是通过 CMS。
+
+本地调试：
+
+```bash
+npm run dev
+npx decap-server
 ```
 
-### 组件定制
+然后访问 `http://localhost:4321/admin/`。
 
-| 目录 | 内容 |
-|------|------|
-| `src/components/common/` | Header, Footer, Search, SEO 等 |
-| `src/components/ui/` | PostCard, Tag, CodeBlock 等 |
+## 项目结构
 
----
+```text
+Mominus/
+├── public/
+│   ├── admin/                  # Decap CMS
+│   ├── fonts/                  # OG 图片字体
+│   ├── banner.png
+│   ├── favicon.svg
+│   └── logo.svg
+├── src/
+│   ├── components/
+│   │   ├── common/
+│   │   └── ui/
+│   ├── content/
+│   │   ├── blog/
+│   │   ├── notes/
+│   │   └── pages/
+│   ├── layouts/
+│   ├── pages/
+│   │   ├── og/
+│   │   └── search-index.json.ts
+│   ├── styles/
+│   ├── utils/
+│   ├── config.ts
+│   └── types.ts
+├── docs/
+│   ├── CODE_HIGHLIGHTING.md
+│   └── SEO.md
+├── astro.config.mjs
+├── tailwind.config.mjs
+├── .env.example
+└── package.json
+```
 
-## 📚 文档
+## 代码高亮与 SEO
 
-| 文档 | 描述 |
-|------|------|
-| [CODE_HIGHLIGHTING.md](./CODE_HIGHLIGHTING.md) | 代码高亮功能完整指南 |
-| [docs/SEO.md](./docs/SEO.md) | SEO 和 OG 图片配置 |
+- 代码高亮文档：[`docs/CODE_HIGHLIGHTING.md`](./docs/CODE_HIGHLIGHTING.md)
+- SEO 与 OG 图片文档：[`docs/SEO.md`](./docs/SEO.md)
 
----
-
-## 🛠️ 技术栈
+## 技术栈
 
 | 类别 | 技术 |
 |------|------|
-| **框架** | [Astro 5.15](https://astro.build), [React 19](https://react.dev) |
-| **样式** | [Tailwind CSS 3.4](https://tailwindcss.com), [@tailwindcss/typography](https://tailwindcss.com/docs/typography-plugin) |
-| **内容** | MDX, [Decap CMS](https://decapcms.org/) |
-| **搜索** | [Fuse.js](https://fusejs.io/) |
-| **图片** | [Satori](https://github.com/vercel/satori), [Sharp](https://sharp.pixelplumbing.com/), [medium-zoom](https://medium-zoom.francoischalifour.com/) |
-| **图标** | [Lucide React](https://lucide.dev/) |
-| **代码高亮** | [Shiki](https://shiki.style/) + [@shikijs/transformers](https://shiki.style/packages/transformers) |
-| **类型** | TypeScript |
+| 框架 | Astro 6.x、React 19 |
+| 样式 | Tailwind CSS 4.x、`@tailwindcss/typography` |
+| 内容 | Astro Content Collections、Markdown、MDX |
+| 搜索 | Fuse.js |
+| SEO | `@astrojs/rss`、`@astrojs/sitemap`、Schema.org |
+| OG 图片 | Satori、Sharp |
+| 图标 | Lucide React |
+| 代码高亮 | Shiki + `@shikijs/transformers` |
 
----
+## 部署
 
-## 🚢 部署
+### 部署前检查
 
-### 部署前检查清单
+- [ ] 设置 `SITE_URL`
+- [ ] 更新 `SITE_TITLE` / `SITE_DESCRIPTION` / `SITE_AUTHOR`
+- [ ] 更新社交链接环境变量
+- [ ] 删除或替换示例文章与示例笔记
+- [ ] 如果启用 CMS，确认 `public/admin/config.yml` 中的分支配置正确
+- [ ] 运行 `npm run check && npm run build`
 
-- [ ] 修改 `src/config.ts` 中的 `site` 为你的域名
-- [ ] 修改 `astro.config.mjs` 中的 `site` 保持一致
-- [ ] 更新 `title`、`description`、`author` 信息
-- [ ] 配置社交链接 `socialLinks`
-- [ ] 删除或修改示例文章
-- [ ] 更新 `public/admin/config.yml` 中的仓库信息（如使用 CMS）
+### 目标平台
 
-### 部署平台
+- Vercel
+- Netlify
+- Cloudflare Pages
+- GitHub Pages
+- 任意静态文件托管
 
-支持所有静态网站托管平台：
-
-| 平台 | 方式 |
-|------|------|
-| **Vercel** (推荐) | 导入 GitHub 仓库，自动部署 |
-| **Netlify** | 构建命令 `npm run build`，发布目录 `dist` |
-| **GitHub Pages** | 推送 `dist/` 到 `gh-pages` 分支 |
-| **Cloudflare Pages** | 连接 GitHub，自动部署 |
-
-```bash
-# Vercel CLI
-npm i -g vercel && vercel
-```
-
----
-
-## 🤝 贡献
-
-欢迎贡献代码！请遵循以下步骤：
-
-1. Fork 本仓库
-2. 创建功能分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add AmazingFeature'`)
-4. 推送分支 (`git push origin feature/AmazingFeature`)
-5. 提交 Pull Request
-
-### 报告问题
-
-- 使用 [GitHub Issues](https://github.com/yourusername/mominus/issues) 报告 Bug
-- 提供复现步骤和环境信息
-
----
-
-## 📄 许可证
+## 许可
 
 本项目基于 [MIT License](LICENSE) 开源。
-
----
-
-<div align="center">
-
-**如果这个项目对你有帮助，请给一个 ⭐ Star！**
-
-Made with ❤️ by [Mominus](https://github.com/yourusername)
-
-</div>
-
-

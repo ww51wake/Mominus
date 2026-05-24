@@ -83,28 +83,22 @@ fontFamily: {
 
 ## 第三步：自定义导航栏
 
-打开 `src/components/Header.astro`，你可以：
+导航和站点标题由 `src/config.ts` 驱动。比起直接改组件，优先修改配置更稳：
 
-### 添加/删除导航链接
-
-```astro
-<a href="/projects" class="...">项目</a>
-<a href="/gallery" class="...">相册</a>
+```typescript
+export const siteConfig = {
+  title: 'Your Blog Name',
+  navLinks: [
+    { href: '/', label: '首页' },
+    { href: '/archived', label: '归档' },
+    { href: '/tags', label: '标签' },
+    { href: '/about', label: '关于' },
+    { href: '/projects', label: '项目' },
+  ],
+};
 ```
 
-### 修改 Logo 文字
-
-```astro
-<a href="/" class="...">
-  Your Blog Name  <!-- 替换 "Mominus" -->
-</a>
-```
-
-### 调整导航栏高度
-
-```astro
-<nav class="... py-4">  <!-- 改为 py-6 会更高 -->
-```
+如果你确实要调整导航栏布局或高度，再编辑 `src/components/common/Header.astro`。
 
 ## 第四步：个性化首页
 
@@ -121,33 +115,42 @@ fontFamily: {
 </p>
 ```
 
-### 调整最新文章数量
+### 调整首页文章数量
 
-```javascript
-const publishedPosts = allPosts
-  .filter(post => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 5);  // 改为 .slice(0, 3) 只显示 3 篇
+首页文章数量由 `src/config.ts` 中的 `postsPerPage` 控制：
+
+```typescript
+export const siteConfig = {
+  postsPerPage: 3,
+};
 ```
 
 ## 第五步：修改页脚信息
 
-打开 `src/components/Footer.astro`：
+页脚作者信息、社交信息和状态文案分别来自环境变量与 `src/config.ts`：
 
-### 更新社交链接
+### 更新社交信息
 
-```astro
-<li><a href="https://github.com/yourusername">GitHub</a></li>
-<li><a href="https://twitter.com/yourusername">Twitter</a></li>
+在 `.env.local` 中设置：
+
+```bash
+GITHUB_URL=https://github.com/yourusername
+TWITTER_HANDLE=@yourusername
+CONTACT_EMAIL=hello@example.com
 ```
 
-### 添加备案信息（如果需要）
+### 调整状态文案
 
-```astro
-<p>&copy; 2025 Your Name. 
-  <a href="https://beian.miit.gov.cn">京ICP备12345678号</a>
-</p>
+```typescript
+export const siteConfig = {
+  status: {
+    emoji: '⚙️',
+    message: 'Shipping ideas',
+  },
+};
 ```
+
+如果你需要加入备案号或额外文本，再编辑 `src/components/common/Footer.astro`。
 
 ## 进阶技巧
 

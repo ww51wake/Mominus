@@ -66,22 +66,6 @@
   }
 
   /**
-   * 从元素获取语言
-   */
-  function getLanguage(block: Element): string {
-    const pre = block.closest('pre');
-    
-    // 优先从属性获取
-    const fromAttr = block.getAttribute(CONFIG.ATTR_LANGUAGE) ||
-                     pre?.getAttribute(CONFIG.ATTR_LANGUAGE);
-    if (fromAttr) return fromAttr;
-
-    // 从类名解析
-    const match = block.className.match(/language-(\w+)/);
-    return match?.[1] || CONFIG.DEFAULT_LANGUAGE;
-  }
-
-  /**
    * 提取代码文本（去除行号）
    */
   function extractCodeText(block: Element): string {
